@@ -51,3 +51,19 @@ def encode_prompts(s1, prompts):
     if s1.text_encoder is None:
         raise ValueError("s1 was loaded with load_text_encoder=False; use cached embeddings")
     return s1.encode_prompt(list(prompts), do_classifier_free_guidance=True)
+
+
+def load_embeddings(path, prompts=None, device="cuda"):
+    """Read the file written by scripts/cache_embeddings.py.
+
+    With prompts=None, returns the whole {prompt: (77, 4096) tensor} dict.
+    With a list of prompts, returns one stacked tensor of shape (len(prompts), 77, 4096)
+    on `device`, in that order. Raises KeyError naming any prompt that is not cached.
+    """
+    embeds = torch.load(path, map_location="cpu")["embeds"]
+    if prompts is None:
+        return embeds
+    missing = [p for p in prompts if p not in embeds]
+    if missing:
+        raise KeyError(f"not in {path}: {missing}; rerun cache_embeddings.py with --extra")
+    return torch.stack([embeds[p] for p in prompts]).to(device)
