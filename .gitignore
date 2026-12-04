@@ -6,3 +6,4 @@ results/
 hf_cache/
 *.pt
 *.safetensors
+.pytest_cache/

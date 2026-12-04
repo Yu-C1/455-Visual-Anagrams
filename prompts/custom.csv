@@ -1,0 +1,51 @@
+pair_id,dataset,style,subject_a,subject_b,prompt_a,prompt_b
+custom_00,custom,an oil painting of,an owl,a sailboat,an oil painting of an owl,an oil painting of a sailboat
+custom_01,custom,a charcoal drawing of,a bowl of fruit,a duck,a charcoal drawing of a bowl of fruit,a charcoal drawing of a duck
+custom_02,custom,a charcoal drawing of,a rabbit,a red panda,a charcoal drawing of a rabbit,a charcoal drawing of a red panda
+custom_03,custom,a lithograph of,a snowy mountain village,a city skyline,a lithograph of a snowy mountain village,a lithograph of a city skyline
+custom_04,custom,a woodcut print of,a kitchen,a bouquet of flowers,a woodcut print of a kitchen,a woodcut print of a bouquet of flowers
+custom_05,custom,a lithograph of,an elephant,people at a campfire,a lithograph of an elephant,a lithograph of people at a campfire
+custom_06,custom,a street art of,a castle,a sailboat,a street art of a castle,a street art of a sailboat
+custom_07,custom,a street art of,people at a campfire,a lighthouse,a street art of people at a campfire,a street art of a lighthouse
+custom_08,custom,a pencil sketch of,a library,a penguin,a pencil sketch of a library,a pencil sketch of a penguin
+custom_09,custom,an oil painting of,a tiger,a red panda,an oil painting of a tiger,an oil painting of a red panda
+custom_10,custom,a watercolor painting of,a red panda,a bowl of fruit,a watercolor painting of a red panda,a watercolor painting of a bowl of fruit
+custom_11,custom,a lithograph of,a rabbit,a waterfall,a lithograph of a rabbit,a lithograph of a waterfall
+custom_12,custom,a watercolor painting of,a butterfly,a snowy mountain village,a watercolor painting of a butterfly,a watercolor painting of a snowy mountain village
+custom_13,custom,an oil painting of,an elephant,an owl,an oil painting of an elephant,an oil painting of an owl
+custom_14,custom,an oil painting of,a tiger,a city skyline,an oil painting of a tiger,an oil painting of a city skyline
+custom_15,custom,a street art of,a kitchen,a waterfall,a street art of a kitchen,a street art of a waterfall
+custom_16,custom,a pencil sketch of,a library,a forest,a pencil sketch of a library,a pencil sketch of a forest
+custom_17,custom,an ink drawing of,a library,a rabbit,an ink drawing of a library,an ink drawing of a rabbit
+custom_18,custom,a charcoal drawing of,a kitchen,an old woman,a charcoal drawing of a kitchen,a charcoal drawing of an old woman
+custom_19,custom,a watercolor painting of,a penguin,a waterfall,a watercolor painting of a penguin,a watercolor painting of a waterfall
+custom_20,custom,an ink drawing of,a cottage,a penguin,an ink drawing of a cottage,an ink drawing of a penguin
+custom_21,custom,a watercolor painting of,an owl,a penguin,a watercolor painting of an owl,a watercolor painting of a penguin
+custom_22,custom,a pencil sketch of,a cottage,a lion,a pencil sketch of a cottage,a pencil sketch of a lion
+custom_23,custom,a pencil sketch of,a red panda,an old woman,a pencil sketch of a red panda,a pencil sketch of an old woman
+custom_24,custom,a pencil sketch of,people at a campfire,a forest,a pencil sketch of people at a campfire,a pencil sketch of a forest
+custom_25,custom,a lithograph of,a cottage,an owl,a lithograph of a cottage,a lithograph of an owl
+custom_26,custom,an ink drawing of,a duck,a lion,an ink drawing of a duck,an ink drawing of a lion
+custom_27,custom,an ink drawing of,a skull,a butterfly,an ink drawing of a skull,an ink drawing of a butterfly
+custom_28,custom,a pencil sketch of,a waterfall,a castle,a pencil sketch of a waterfall,a pencil sketch of a castle
+custom_29,custom,an oil painting of,a penguin,a forest,an oil painting of a penguin,an oil painting of a forest
+custom_30,custom,a pencil sketch of,a castle,a bouquet of flowers,a pencil sketch of a castle,a pencil sketch of a bouquet of flowers
+custom_31,custom,a charcoal drawing of,a cottage,a city skyline,a charcoal drawing of a cottage,a charcoal drawing of a city skyline
+custom_32,custom,an oil painting of,a dolphin,a teddy bear,an oil painting of a dolphin,an oil painting of a teddy bear
+custom_33,custom,a woodcut print of,a bowl of fruit,a lighthouse,a woodcut print of a bowl of fruit,a woodcut print of a lighthouse
+custom_34,custom,a watercolor painting of,an elephant,a dolphin,a watercolor painting of an elephant,a watercolor painting of a dolphin
+custom_35,custom,an ink drawing of,a teddy bear,a giraffe,an ink drawing of a teddy bear,an ink drawing of a giraffe
+custom_36,custom,a woodcut print of,a rabbit,a city skyline,a woodcut print of a rabbit,a woodcut print of a city skyline
+custom_37,custom,an ink drawing of,a bouquet of flowers,a library,an ink drawing of a bouquet of flowers,an ink drawing of a library
+custom_38,custom,a woodcut print of,a library,an old man,a woodcut print of a library,a woodcut print of an old man
+custom_39,custom,an oil painting of,a bowl of fruit,an elephant,an oil painting of a bowl of fruit,an oil painting of an elephant
+custom_40,custom,a watercolor painting of,an old woman,an old man,a watercolor painting of an old woman,a watercolor painting of an old man
+custom_41,custom,an oil painting of,a castle,an elephant,an oil painting of a castle,an oil painting of an elephant
+custom_42,custom,a street art of,an old man,a city skyline,a street art of an old man,a street art of a city skyline
+custom_43,custom,a charcoal drawing of,a rabbit,a skull,a charcoal drawing of a rabbit,a charcoal drawing of a skull
+custom_44,custom,a pencil sketch of,a snowy mountain village,a giraffe,a pencil sketch of a snowy mountain village,a pencil sketch of a giraffe
+custom_45,custom,a pencil sketch of,people at a campfire,a cottage,a pencil sketch of people at a campfire,a pencil sketch of a cottage
+custom_46,custom,a woodcut print of,a butterfly,a lion,a woodcut print of a butterfly,a woodcut print of a lion
+custom_47,custom,a watercolor painting of,an old woman,people at a campfire,a watercolor painting of an old woman,a watercolor painting of people at a campfire
+custom_48,custom,a woodcut print of,a tiger,an owl,a woodcut print of a tiger,a woodcut print of an owl
+custom_49,custom,a pencil sketch of,a waterfall,an owl,a pencil sketch of a waterfall,a pencil sketch of an owl
