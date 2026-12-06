@@ -4,6 +4,10 @@ Run:
     python scripts/make_tables.py               # Table 1: per dataset and method
     python scripts/make_tables.py --table 2     # Table 2: one row per setting (ablations)
 
+Table 1 uses only the main runs, settings named <method>_<dataset> such as
+ours_cifar and tancik_custom. Other settings (ablations) are left out and listed;
+they belong in Table 2. --settings overrides this.
+
 Writes results/tables/table<N>.md and table<N>.tex and prints the markdown.
 Columns: n images, mean alignment A, its 90th and 95th percentiles, same for C.
 Paper rows are marked source = paper. The paper's own dataset is not public, so
@@ -15,7 +19,7 @@ import sys
 
 import pandas as pd
 
-from anagrams.results import format_table, paper_table, read_scores, summarize
+from anagrams.results import format_table, paper_table, read_scores, split_main_runs, summarize
 
 DATASET_ORDER = {"cifar": 0, "custom": 1, "paper-own": 2}
 METHOD_ORDER = {"burgert": 0, "tancik": 1, "ours": 2}
@@ -77,6 +81,12 @@ def main():
         sys.exit(f"{args.scores} has no scores yet: run scripts/evaluate.py first")
     if args.settings:
         scores = scores[scores["setting"].isin(args.settings)]
+    elif args.table == 1:
+        scores, others = split_main_runs(scores)
+        if others:
+            print(f"Table 1 leaves out these settings (not <method>_<dataset>; use --table 2): {', '.join(others)}\n")
+        if scores.empty:
+            sys.exit("no main runs (settings like ours_cifar); pick settings with --settings")
     scores, clip_model = pick_clip_model(scores, args.clip_model)
 
     build = table1 if args.table == 1 else table2
