@@ -1,0 +1,1 @@
+c434ed98f1132e3d6e67b4b564383dace6cacf62 Add batch generation script in D's naming format
