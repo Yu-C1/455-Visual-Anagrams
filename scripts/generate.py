@@ -26,6 +26,7 @@ import torch
 from anagrams.prompts import load_pairs
 
 DEFAULT_VIEWS = ["identity", "vflip"]
+REDUCTIONS = {"mean": "mean", "alternating": "alternate"}  # our flag -> C's sampler name
 
 
 def parse_seeds(text):
@@ -55,19 +56,21 @@ def prompts_for(pair, negative):
     return positives, negatives
 
 
-def run_sampler(s1, s2, views, prompt_embeds, negative_embeds, args, generator):
+def run_sampler(s1, s2, views, conds, unconds, args, seed):
     """The one place that calls part C's sampler. Returns a 256x256 PIL image (identity view).
 
-    prompt_embeds, negative_embeds: (num_views, 77, 4096), row i goes with views[i].
-    Change only this function if C's signature differs.
+    conds, unconds: one (1, 77, 4096) embedding per view, conds[i] goes with views[i].
     """
-    from anagrams.sampler import sample  # part C
+    from anagrams.metrics import tensor_to_pil
+    from anagrams.sampler import generate_illusion  # part C
 
-    return sample(
-        s1, s2, views, prompt_embeds, negative_embeds,
-        guidance_scale=args.guidance, num_steps=args.steps, reduction=args.reduction,
-        generator=generator,
+    _, img256 = generate_illusion(
+        (s1.unet, s1.scheduler), (s2.unet, s2.scheduler, s2.image_noising_scheduler),
+        views, conds, unconds, seed,
+        steps1=args.steps, steps2=args.steps, guidance1=args.guidance, guidance2=args.guidance2,
+        reduction=REDUCTIONS[args.reduction], device=args.device,
     )
+    return tensor_to_pil(img256.cpu())
 
 
 def main():
@@ -76,9 +79,10 @@ def main():
     parser.add_argument("--out", required=True)
     parser.add_argument("--seeds", default="0-9")
     parser.add_argument("--views", nargs="+", default=DEFAULT_VIEWS)
-    parser.add_argument("--guidance", type=float, default=10.0)
-    parser.add_argument("--steps", type=int, default=None, help="denoising steps (default: the sampler's)")
-    parser.add_argument("--reduction", choices=["mean", "alternating"], default="mean")
+    parser.add_argument("--guidance", type=float, default=7.0, help="stage I guidance (the gamma in Table 2)")
+    parser.add_argument("--guidance2", type=float, default=4.0, help="stage II guidance")
+    parser.add_argument("--steps", type=int, default=50, help="denoising steps, each stage")
+    parser.add_argument("--reduction", choices=list(REDUCTIONS), default="mean")
     parser.add_argument("--negative", choices=["empty", "subjects"], default="empty",
                         help="negative prompt: '' (default) or the other view's subject")
     parser.add_argument("--embeds", help="t5.pt from cache_embeddings.py; skips loading T5")
@@ -100,7 +104,7 @@ def main():
     commit, dirty = git_state()
     config = {"method": "ours", "stage1": stage1, "stage2": stage2, "views": args.views,
               "reduction": args.reduction, "negative": args.negative, "steps": args.steps,
-              "guidance": args.guidance, "seeds": seeds, "pairs": args.pairs, "embeds": args.embeds,
+              "guidance": args.guidance, "guidance2": args.guidance2, "seeds": seeds, "pairs": args.pairs, "embeds": args.embeds,
               "git_commit": commit, "git_dirty": dirty}
 
     print(f"{len(pairs)} pairs x {len(seeds)} seeds: {len(todo)} images to make, "
@@ -135,10 +139,9 @@ def main():
     start = time.time()
     for pair, seed in todo:
         positives, negatives = prompts_for(pair, args.negative)
-        prompt_embeds = torch.stack([table[p] for p in positives])
-        negative_embeds = torch.stack([table[n] for n in negatives])
-        image = run_sampler(s1, s2, views, prompt_embeds, negative_embeds, args,
-                            generator=torch.Generator().manual_seed(seed))
+        conds = [table[p][None].float() for p in positives]
+        unconds = [table[n][None].float() for n in negatives]
+        image = run_sampler(s1, s2, views, conds, unconds, args, seed)
         path = os.path.join(args.out, f"{pair['pair_id']}_seed{seed:03d}.png")
         image.save(path)
         done += 1
