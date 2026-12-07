@@ -133,6 +133,18 @@ def seed_counts(scores, setting):
     return sub.groupby("pair_id")["seed"].nunique()
 
 
+def split_main_runs(scores):
+    """Split rows into main runs and other experiments.
+
+    A main run is a setting named <method>_<dataset>, e.g. ours_cifar or
+    tancik_custom. Ablations (e.g. ablate_g3_cifar) are also saved with method
+    "ours", so grouping by method alone would average them into the Ours row of
+    Table 1 and the Ours panels of Fig. 4. Returns (main rows, other setting names).
+    """
+    is_main = scores["setting"] == scores["method"] + "_" + scores["dataset"]
+    return scores[is_main], sorted(scores.loc[~is_main, "setting"].unique())
+
+
 def summarize(scores, by=("dataset", "method")):
     """Mean and 90th / 95th percentiles of alignment and concealment per group."""
     by = list(by)

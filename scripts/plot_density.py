@@ -6,6 +6,8 @@ Dashed line = parity. Points near the line are balanced illusions; points
 further up and right are better on both views.
 
 The paper's caption does not state the axes or plot type; this is our reading.
+Like Table 1, it uses only the main runs (ours_cifar, tancik_custom, ...) unless
+--settings is given, so ablations do not mix into the Ours panels.
 
 Run:
     python scripts/plot_density.py
@@ -22,7 +24,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-from anagrams.results import gaussian_kde_grid, read_scores  # noqa: E402
+from anagrams.results import gaussian_kde_grid, read_scores, split_main_runs  # noqa: E402
 
 LABELS = {"ours": "Ours", "tancik": "Tancik", "burgert": "Burgert et al.",
           "cifar": "CIFAR pairs", "custom": "Custom pairs"}
@@ -44,6 +46,12 @@ def main():
     scores = scores[scores["views"] == "identity+vflip"]
     if args.settings:
         scores = scores[scores["setting"].isin(args.settings)]
+    else:
+        scores, others = split_main_runs(scores)
+        if others:
+            print(f"left out (not <method>_<dataset>; pass --settings to plot them): {', '.join(others)}")
+    if scores.empty:
+        sys.exit("no scores left to plot; check --settings")
     models = sorted(scores["clip_model"].unique())
     if args.clip_model:
         scores = scores[scores["clip_model"] == args.clip_model]
