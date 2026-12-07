@@ -6,7 +6,7 @@ import pytest
 from anagrams.metrics import get_views
 from anagrams.results import (
     append_scores, done_keys, find_images, format_table, gaussian_kde_grid, paper_table,
-    read_scores, score_folder, summarize,
+    read_scores, score_folder, split_main_runs, summarize,
 )
 from conftest import bright_on_top
 
@@ -79,6 +79,20 @@ def test_summarize_groups_separately():
     out = summarize(scores)
     assert list(out["dataset"]) == ["a", "b"]
     assert list(out["A"]) == pytest.approx([0.2, 0.9])
+
+
+def test_ablations_stay_out_of_the_main_runs():
+    scores = pd.DataFrame({
+        "setting": ["ours_cifar", "ablate_g3_cifar", "tancik_custom", "ours_quick_cifar"],
+        "method": ["ours", "ours", "tancik", "ours"],
+        "dataset": ["cifar", "cifar", "custom", "cifar"],
+        "alignment": [0.3, 0.1, 0.2, 0.0], "concealment": 0.5,
+    })
+    main, others = split_main_runs(scores)
+    assert list(main["setting"]) == ["ours_cifar", "tancik_custom"]
+    assert others == ["ablate_g3_cifar", "ours_quick_cifar"]
+    ours_cifar = summarize(main)
+    assert ours_cifar[ours_cifar["method"] == "ours"]["A"].item() == pytest.approx(0.3)
 
 
 def test_paper_tables_hold_the_published_numbers():

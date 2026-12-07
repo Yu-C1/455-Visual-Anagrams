@@ -1,154 +1,125 @@
-"""Generates visual anagrams with DeepFloyd IF for every pair x seed. Needs a GPU.
-
-Run:
-    python scripts/generate.py --pairs prompts/cifar.csv --out results/ours_cifar
-    python scripts/generate.py --pairs prompts/cifar.csv --out results/try --limit-pairs 2 --seeds 0
-    python scripts/generate.py --pairs prompts/cifar.csv --out results/try --dry-run   # no GPU, just checks
-
-Ablations (Table 2), one folder per setting:
-    --guidance 3 / 7 / 10
-    --reduction alternating          (default: mean)
-    --negative subjects              (view a gets subject_b as negative prompt, and the other way round)
-
-Saves <out>/<pair_id>_seed<k>.png (256x256, identity view) plus <out>/config.json.
-Existing images are skipped, so an interrupted run can be restarted.
-Then score with:
-    python scripts/evaluate.py results/ours_cifar --pairs prompts/cifar.csv --method ours
-"""
 import argparse
 import json
 import os
-import subprocess
 import time
 
 import torch
+from diffusers import DDPMScheduler
+from PIL import Image
 
-from anagrams.prompts import load_pairs
-
-DEFAULT_VIEWS = ["identity", "vflip"]
-REDUCTIONS = {"mean": "mean", "alternating": "alternate"}  # our flag -> C's sampler name
-
-
-def parse_seeds(text):
-    """"0-9" -> 0..9, "0,3,5" -> [0, 3, 5]."""
-    if "-" in text:
-        start, end = text.split("-")
-        return list(range(int(start), int(end) + 1))
-    return [int(s) for s in text.split(",")]
+from anagrams.prompts import all_prompts, load_pairs
+from anagrams.sampler import generate_illusion, load_views
 
 
-def git_state():
-    try:
-        commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
-        dirty = bool(subprocess.check_output(["git", "status", "--porcelain"], text=True).strip())
-        return commit, dirty
-    except (OSError, subprocess.CalledProcessError):
-        return None, None
+class FakeUNet(torch.nn.Module):
+    dtype = torch.float32
+
+    def forward(self, x, t, encoder_hidden_states, class_labels=None, return_dict=False):
+        bias = encoder_hidden_states.mean(dim=(1, 2)).view(-1, 1, 1, 1)
+        eps = 0.3 * x[:, :3] + 0.1 * bias
+        return (torch.cat([eps, torch.zeros_like(eps)], dim=1),)
 
 
-def prompts_for(pair, negative):
-    """The (positive, negative) prompt per view, in view order: view 0 = prompt_a, view 1 = prompt_b."""
-    positives = [pair["prompt_a"], pair["prompt_b"]]
-    if negative == "subjects":
-        negatives = [pair["subject_b"], pair["subject_a"]]
-    else:
-        negatives = ["", ""]
-    return positives, negatives
+def save_png(img, path):
+    arr = ((img[0].float().clamp(-1, 1) + 1) * 127.5).round().byte().permute(1, 2, 0).cpu().numpy()
+    Image.fromarray(arr).save(path)
 
 
-def run_sampler(s1, s2, views, conds, unconds, args, seed):
-    """The one place that calls part C's sampler. Returns a 256x256 PIL image (identity view).
-
-    conds, unconds: one (1, 77, 4096) embedding per view, conds[i] goes with views[i].
-    """
-    from anagrams.metrics import tensor_to_pil
-    from anagrams.sampler import generate_illusion  # part C
-
-    _, img256 = generate_illusion(
-        (s1.unet, s1.scheduler), (s2.unet, s2.scheduler, s2.image_noising_scheduler),
-        views, conds, unconds, seed,
-        steps1=args.steps, steps2=args.steps, guidance1=args.guidance, guidance2=args.guidance2,
-        reduction=REDUCTIONS[args.reduction], device=args.device,
-    )
-    return tensor_to_pil(img256.cpu())
+def encode_all(s1, prompts, device, chunk=32):
+    embeds = {}
+    for i in range(0, len(prompts), chunk):
+        part = prompts[i:i + chunk]
+        cond, uncond = s1.encode_prompt(part, do_classifier_free_guidance=True)
+        for p, e in zip(part, cond):
+            embeds[p] = e
+        embeds.setdefault("", uncond[0])
+    if "" in prompts:
+        embeds[""] = s1.encode_prompt([""], do_classifier_free_guidance=False)[0][0]
+    return embeds
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--pairs", required=True)
-    parser.add_argument("--out", required=True)
-    parser.add_argument("--seeds", default="0-9")
-    parser.add_argument("--views", nargs="+", default=DEFAULT_VIEWS)
-    parser.add_argument("--guidance", type=float, default=7.0, help="stage I guidance (the gamma in Table 2)")
-    parser.add_argument("--guidance2", type=float, default=4.0, help="stage II guidance")
-    parser.add_argument("--steps", type=int, default=50, help="denoising steps, each stage")
-    parser.add_argument("--reduction", choices=list(REDUCTIONS), default="mean")
-    parser.add_argument("--negative", choices=["empty", "subjects"], default="empty",
-                        help="negative prompt: '' (default) or the other view's subject")
-    parser.add_argument("--embeds", help="t5.pt from cache_embeddings.py; skips loading T5")
-    parser.add_argument("--stage1", help="default: IF_STAGE1 env var, else IF-I-M")
-    parser.add_argument("--stage2", help="default: IF_STAGE2 env var, else IF-II-M")
-    parser.add_argument("--device", default="cuda")
-    parser.add_argument("--limit-pairs", type=int, help="only the first N pairs (for a quick test)")
-    parser.add_argument("--dry-run", action="store_true", help="print the plan and exit; loads no models")
-    args = parser.parse_args()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pairs", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--embeds")
+    ap.add_argument("--views", nargs=2, default=["identity", "vflip"])
+    ap.add_argument("--seeds", nargs="+", type=int, default=list(range(10)))
+    ap.add_argument("--weights", nargs=2, type=float)
+    ap.add_argument("--reduction", default="mean")
+    ap.add_argument("--guidance", type=float, default=7.0)
+    ap.add_argument("--guidance2", type=float, default=4.0)
+    ap.add_argument("--steps", type=int, default=50)
+    ap.add_argument("--negative-prompting", action="store_true")
+    ap.add_argument("--only", nargs="+")
+    ap.add_argument("--limit", type=int)
+    ap.add_argument("--fake", action="store_true")
+    args = ap.parse_args()
 
-    pairs = list(load_pairs(args.pairs).values())[: args.limit_pairs]
-    seeds = parse_seeds(args.seeds)
-    todo = [(p, s) for p in pairs for s in seeds
-            if not os.path.exists(os.path.join(args.out, f"{p['pair_id']}_seed{s:03d}.png"))]
-    needed = sorted({t for p in pairs for side in prompts_for(p, args.negative) for t in side})
-
-    from anagrams.models import STAGE1_DEFAULT, STAGE2_DEFAULT
-    stage1, stage2 = args.stage1 or STAGE1_DEFAULT, args.stage2 or STAGE2_DEFAULT
-    commit, dirty = git_state()
-    config = {"method": "ours", "stage1": stage1, "stage2": stage2, "views": args.views,
-              "reduction": args.reduction, "negative": args.negative, "steps": args.steps,
-              "guidance": args.guidance, "guidance2": args.guidance2, "seeds": seeds, "pairs": args.pairs, "embeds": args.embeds,
-              "git_commit": commit, "git_dirty": dirty}
-
-    print(f"{len(pairs)} pairs x {len(seeds)} seeds: {len(todo)} images to make, "
-          f"{len(pairs) * len(seeds) - len(todo)} already exist")
-    print(json.dumps(config, indent=2))
-    if args.dry_run:
-        print(f"{len(needed)} distinct prompts needed, e.g. {needed[:3]}")
-        return
-    if len(args.views) != 2:
-        raise SystemExit("prompt pairs give 2 prompts; --views must name exactly 2 views")
+    pairs = load_pairs(args.pairs)
+    if args.only:
+        pairs = {k: pairs[k] for k in args.only}
+    if args.limit:
+        pairs = dict(list(pairs.items())[:args.limit])
+    views = load_views(args.views)
 
     os.makedirs(args.out, exist_ok=True)
-    with open(os.path.join(args.out, "config.json"), "w") as f:
-        json.dump(config, f, indent=2)
-    if dirty:
-        print("warning: uncommitted changes; experiments should run from committed code")
+    extra = args.out.rstrip("/") + "_stage1"
+    os.makedirs(extra, exist_ok=True)
+    with open(args.out.rstrip("/") + "_config.json", "w") as f:
+        json.dump(vars(args), f, indent=1)
 
-    from anagrams.models import encode_prompts, load_embeddings, load_models
-    from anagrams.views import get_view
+    todo = [(pid, seed) for pid in pairs for seed in args.seeds
+            if not os.path.exists(f"{args.out}/{pid}_seed{seed:03d}.png")]
+    print(f"{len(pairs)} pairs, {len(args.seeds)} seeds, {len(todo)} images to generate", flush=True)
+    if not todo:
+        return
 
-    t0 = time.time()
-    s1, s2 = load_models(stage1, stage2, device=args.device, load_text_encoder=args.embeds is None)
-    if args.embeds:
-        table = dict(zip(needed, load_embeddings(args.embeds, needed, args.device)))
+    needed = all_prompts(pairs)
+    if args.fake:
+        device = "cpu"
+        embeds = {p: torch.full((77, 8), float(i)) for i, p in enumerate(needed)}
+        sched = lambda: DDPMScheduler(variance_type="learned_range")
+        stage1 = (FakeUNet(), sched())
+        stage2 = (FakeUNet(), sched(), DDPMScheduler())
     else:
-        pe, _ = encode_prompts(s1, needed)
-        table = dict(zip(needed, pe))
-    print(f"models + {len(needed)} prompt embeddings ready in {time.time() - t0:.1f} s")
-    views = [get_view(name) for name in args.views]
+        from anagrams.models import load_embeddings, load_models
 
-    done = 0
+        device = "cuda"
+        s1, s2 = load_models(device=device, load_text_encoder=args.embeds is None)
+        if args.embeds:
+            stacked = load_embeddings(args.embeds, needed, device=device)
+            embeds = dict(zip(needed, stacked))
+        else:
+            embeds = encode_all(s1, needed, device)
+        stage1 = (s1.unet, s1.scheduler)
+        stage2 = (s2.unet, s2.scheduler, s2.image_noising_scheduler)
+
+    def emb(text):
+        return embeds[text][None].to(device).float()
+
     start = time.time()
-    for pair, seed in todo:
-        positives, negatives = prompts_for(pair, args.negative)
-        conds = [table[p][None].float() for p in positives]
-        unconds = [table[n][None].float() for n in negatives]
-        image = run_sampler(s1, s2, views, conds, unconds, args, seed)
-        path = os.path.join(args.out, f"{pair['pair_id']}_seed{seed:03d}.png")
-        image.save(path)
-        done += 1
-        if done == 1 or done % 20 == 0:
-            print(f"{done}/{len(todo)} images, {(time.time() - start) / done:.1f} s per image, last {path}")
-    if done:
-        print(f"done: {done} new images in {args.out}, {(time.time() - start) / done:.1f} s per image")
+    for n, (pid, seed) in enumerate(todo, 1):
+        pair = pairs[pid]
+        conds = [emb(pair["prompt_a"]), emb(pair["prompt_b"])]
+        if args.negative_prompting:
+            unconds = [emb(pair["subject_b"]), emb(pair["subject_a"])]
+        else:
+            unconds = [emb(""), emb("")]
+
+        img64, img256 = generate_illusion(stage1, stage2, views, conds, unconds, seed,
+                                          steps1=args.steps, steps2=args.steps,
+                                          guidance1=args.guidance, guidance2=args.guidance2,
+                                          reduction=args.reduction, weights=args.weights, device=device)
+
+        name = f"{pid}_seed{seed:03d}.png"
+        save_png(img64, f"{extra}/{name}")
+        save_png(img256, f"{args.out}/{name}")
+
+        if n % 10 == 0 or n == len(todo):
+            per = (time.time() - start) / n
+            print(f"{n}/{len(todo)}  {per:.1f}s per image  about {per * (len(todo) - n) / 60:.0f} min left",
+                  flush=True)
 
 
 if __name__ == "__main__":

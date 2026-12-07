@@ -25,6 +25,10 @@ one file per illusion, named `<pair_id>_seed<k>.png`, e.g.
 stage II output for our method). `prompt_a` of the pair is the upright view's
 prompt and `prompt_b` the flipped view's. Seeds 0-9 for every pair.
 
+**Folder names decide where results go:** Table 1 and the density plot use only
+the main runs, folders named `<method>_<dataset>` (`ours_cifar`, `tancik_custom`).
+Any other name (`ablate_g3_cifar`) counts as an ablation and goes to Table 2 only.
+
 **Prompts to embed (for cache_embeddings.py):** `anagrams.prompts.all_prompts(pairs)`
 returns every prompt, every subject alone (negatives for the negative-prompting
 ablation, as in paper Sec. 4.2) and `""`.
