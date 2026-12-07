@@ -1,0 +1,38 @@
+1. Same weight for every pair (all 10 seeds)
+w_upright  A_cifar  A_custom  A_all   mean(s_upright - s_flipped)
+0.3        0.287    0.278     0.282   -0.063
+0.4        0.304    0.298     0.301   -0.032
+0.5        0.312    0.307     0.309   +0.000
+0.6        0.306    0.297     0.301   +0.033
+0.7        0.289    0.274     0.281   +0.062
+
+2. Weight chosen per pair on seeds 0-4, alignment reported on seeds 5-9
+picked = w with best A on seeds 0-4; rule = 0.4 if gap>=0.03, 0.6 if gap<=-0.03, else 0.5; oracle = best w on seeds 5-9 (upper bound, biased)
+all pairs                    n=95  w=0.5 0.310   picked 0.311 (+0.001)   rule 0.312 (+0.002)   oracle 0.318
+imbalanced (|gap|>=0.03)     n=41  w=0.5 0.303   picked 0.308 (+0.006)   rule 0.308 (+0.005)   oracle 0.314
+balanced (|gap|<0.03)        n=54  w=0.5 0.316   picked 0.314 (-0.002)   rule 0.316 (+0.000)   oracle 0.321
+cifar                        n=45  w=0.5 0.313   picked 0.313 (+0.000)   rule 0.315 (+0.002)   oracle 0.319
+custom                       n=50  w=0.5 0.307   picked 0.310 (+0.003)   rule 0.310 (+0.003)   oracle 0.317
+
+3. Does the imbalance at w=0.5 predict the best weight? (seeds 0-4)
+best_w   n_pairs   mean gap at 0.5 (upright - flipped)
+0.3      4         +0.060
+0.4      24        +0.027
+0.5      34        +0.001
+0.6      26        -0.034
+0.7      7         -0.036
+correlation(gap, best_w) = -0.721   (negative = weaker view wants more weight)
+imbalanced pairs whose best w is not 0.5: 36; best w favors the weaker view in 35
+
+4. Ten most imbalanced pairs (by |gap| on seeds 0-4)
+pair_id       gap      best_w  A(0.5)  A(picked)  on seeds 5-9
+custom_14     +0.103   0.3     0.233   0.290
+custom_06     -0.097   0.6     0.284   0.282
+custom_29     +0.080   0.4     0.287   0.300
+custom_33     -0.079   0.6     0.304   0.289
+custom_18     +0.078   0.4     0.286   0.291
+custom_47     -0.072   0.6     0.303   0.308
+custom_19     +0.068   0.4     0.309   0.309
+cifar_35      -0.062   0.7     0.299   0.304
+custom_17     -0.059   0.6     0.288   0.304
+custom_46     +0.056   0.3     0.309   0.306
