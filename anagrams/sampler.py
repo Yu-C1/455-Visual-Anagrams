@@ -8,6 +8,15 @@ def load_views(views):
     return [get_view(v) if isinstance(v, str) else v for v in views]
 
 
+def switch_weights(early, frac):
+    late = [1 / len(early)] * len(early)
+
+    def schedule(progress):
+        return early if progress < frac else late
+
+    return schedule
+
+
 def cfg_noise(unet, x, t, cond, uncond, guidance, noise_level=None):
     kwargs = {}
     if noise_level is not None:
@@ -34,16 +43,18 @@ def sample(unet, scheduler, views, conds, unconds, x_T, num_steps=50, guidance=7
     n = len(views)
     if weights is None:
         weights = [1 / n] * n
-    assert len(conds) == n and len(unconds) == n and len(weights) == n
-    assert abs(sum(weights) - 1) < 1e-6
+    schedule = weights if callable(weights) else (lambda progress: weights)
+    assert len(conds) == n and len(unconds) == n and len(schedule(0)) == n
+    assert abs(sum(schedule(0)) - 1) < 1e-6
     assert reduction in ("mean", "alternate")
 
     scheduler.set_timesteps(num_steps, device=x_T.device)
     x = x_T
 
     for step, t in enumerate(scheduler.timesteps):
+        current = schedule(step / num_steps)
         if reduction == "mean":
-            active = [(i, weights[i]) for i in range(n)]
+            active = [(i, current[i]) for i in range(n)]
         else:
             active = [(step % n, 1.0)]
 
