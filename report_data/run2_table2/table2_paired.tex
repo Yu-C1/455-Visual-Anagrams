@@ -1,0 +1,13 @@
+\begin{tabular}{lllrrrrr}
+\toprule
+ablation & setting & our\_run & n & A & C & paper\_A & paper\_C \\
+\midrule
+guidance & g=3 & ablate\_g3\_custom & 500 & 0.293 & 0.787 & 0.239 & 0.537 \\
+guidance & g=7 (baseline) & ours\_custom & 500 & 0.307 & 0.851 & 0.255 & 0.567 \\
+guidance & g=10 & ablate\_g10\_custom & 500 & 0.308 & 0.857 & 0.259 & 0.576 \\
+reduction & mean (baseline) & ours\_custom & 500 & 0.307 & 0.851 & 0.255 & 0.567 \\
+reduction & alternating & ablate\_alternating\_custom & 500 & 0.307 & 0.850 & 0.252 & 0.560 \\
+negative prompt & no (baseline) & ours\_custom & 500 & 0.307 & 0.851 & 0.255 & 0.567 \\
+negative prompt & yes & ablate\_negative\_custom & 500 & 0.298 & 0.873 & 0.240 & 0.576 \\
+\bottomrule
+\end{tabular}
