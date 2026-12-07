@@ -1,0 +1,96 @@
+pair_id,prompt_a,prompt_b,upright_score,flipped_score,gap,stronger_view,alignment,concealment,n_images
+custom_14,an oil painting of a tiger,an oil painting of a city skyline,0.3437,0.2359,0.1078,upright,0.2359,0.6714,10
+custom_06,a street art of a castle,a street art of a sailboat,0.2758,0.3619,0.0861,flipped,0.2758,0.6948,10
+custom_29,an oil painting of a penguin,an oil painting of a forest,0.3653,0.2829,0.0824,upright,0.2829,0.8078,10
+custom_18,a charcoal drawing of a kitchen,a charcoal drawing of an old woman,0.3464,0.284,0.0624,upright,0.284,0.8275,10
+cifar_35,a painting of a dog,a painting of a frog,0.2991,0.3614,0.0623,flipped,0.2991,0.8351,10
+custom_41,an oil painting of a castle,an oil painting of an elephant,0.2952,0.355,0.0598,flipped,0.2952,0.8604,10
+custom_19,a watercolor painting of a penguin,a watercolor painting of a waterfall,0.3614,0.3027,0.0588,upright,0.3025,0.8402,10
+custom_03,a lithograph of a snowy mountain village,a lithograph of a city skyline,0.3479,0.2917,0.0562,upright,0.2914,0.803,10
+cifar_20,a painting of a bird,a painting of a frog,0.2993,0.3545,0.0551,flipped,0.2993,0.737,10
+cifar_40,a painting of a frog,a painting of a ship,0.3541,0.3024,0.0517,upright,0.3024,0.9227,10
+custom_46,a woodcut print of a butterfly,a woodcut print of a lion,0.3537,0.3033,0.0504,upright,0.3033,0.8331,10
+custom_25,a lithograph of a cottage,a lithograph of an owl,0.2995,0.3497,0.0502,flipped,0.2995,0.8214,10
+custom_33,a woodcut print of a bowl of fruit,a woodcut print of a lighthouse,0.2991,0.3473,0.0483,flipped,0.2818,0.7805,10
+custom_11,a lithograph of a rabbit,a lithograph of a waterfall,0.3626,0.3154,0.0472,upright,0.3154,0.9398,10
+custom_47,a watercolor painting of an old woman,a watercolor painting of people at a campfire,0.3082,0.3544,0.0461,flipped,0.3012,0.8542,10
+cifar_26,a painting of a cat,a painting of a frog,0.311,0.355,0.044,flipped,0.3066,0.8652,10
+custom_31,a charcoal drawing of a cottage,a charcoal drawing of a city skyline,0.3616,0.319,0.0425,upright,0.319,0.8304,10
+custom_16,a pencil sketch of a library,a pencil sketch of a forest,0.3438,0.3019,0.0419,upright,0.3006,0.8077,10
+cifar_39,a painting of a frog,a painting of a horse,0.355,0.3137,0.0413,upright,0.3137,0.9289,10
+cifar_05,a painting of an airplane,a painting of a frog,0.318,0.358,0.04,flipped,0.318,0.8973,10
+custom_26,an ink drawing of a duck,an ink drawing of a lion,0.3412,0.3013,0.0399,upright,0.3013,0.9438,10
+custom_23,a pencil sketch of a red panda,a pencil sketch of an old woman,0.343,0.3034,0.0396,upright,0.3025,0.9566,10
+cifar_31,a painting of a deer,a painting of a frog,0.3182,0.3575,0.0393,flipped,0.3182,0.8956,10
+custom_44,a pencil sketch of a snowy mountain village,a pencil sketch of a giraffe,0.2941,0.3325,0.0384,flipped,0.2911,0.862,10
+cifar_41,a painting of a frog,a painting of a truck,0.3585,0.3205,0.038,upright,0.3205,0.9398,10
+custom_21,a watercolor painting of an owl,a watercolor painting of a penguin,0.3144,0.3517,0.0374,flipped,0.3122,0.7665,10
+custom_32,an oil painting of a dolphin,an oil painting of a teddy bear,0.3103,0.3468,0.0365,flipped,0.3087,0.8905,10
+custom_05,a lithograph of an elephant,a lithograph of people at a campfire,0.3645,0.3303,0.0343,upright,0.3299,0.9473,10
+custom_17,an ink drawing of a library,an ink drawing of a rabbit,0.2864,0.3207,0.0343,flipped,0.2803,0.825,10
+custom_42,a street art of an old man,a street art of a city skyline,0.3143,0.2814,0.0329,upright,0.2793,0.7718,10
+custom_36,a woodcut print of a rabbit,a woodcut print of a city skyline,0.3409,0.3088,0.0322,upright,0.3052,0.8853,10
+cifar_03,a painting of an airplane,a painting of a deer,0.3084,0.3399,0.0315,flipped,0.3084,0.9047,10
+custom_08,a pencil sketch of a library,a pencil sketch of a penguin,0.3097,0.3409,0.0313,flipped,0.3097,0.9149,10
+cifar_30,a painting of a deer,a painting of a dog,0.346,0.3149,0.0311,upright,0.3149,0.9021,10
+custom_27,an ink drawing of a skull,an ink drawing of a butterfly,0.3374,0.3067,0.0307,upright,0.302,0.8454,10
+custom_28,a pencil sketch of a waterfall,a pencil sketch of a castle,0.3492,0.3189,0.0303,upright,0.3088,0.8255,10
+custom_07,a street art of people at a campfire,a street art of a lighthouse,0.3047,0.3342,0.0295,flipped,0.2946,0.8192,10
+cifar_24,a painting of a cat,a painting of a deer,0.3087,0.338,0.0294,flipped,0.3039,0.8279,10
+cifar_23,a painting of a bird,a painting of a truck,0.3109,0.3402,0.0293,flipped,0.3109,0.9707,10
+cifar_18,a painting of a bird,a painting of a deer,0.3114,0.3407,0.0292,flipped,0.3114,0.9285,10
+custom_39,an oil painting of a bowl of fruit,an oil painting of an elephant,0.3138,0.3423,0.0285,flipped,0.3031,0.8896,10
+cifar_44,a painting of a ship,a painting of a truck,0.3175,0.3451,0.0277,flipped,0.3164,0.9716,10
+cifar_10,a painting of an automobile,a painting of a cat,0.328,0.3007,0.0273,upright,0.2998,0.8982,10
+cifar_02,a painting of an airplane,a painting of a cat,0.3046,0.3302,0.0256,flipped,0.3027,0.8723,10
+cifar_13,a painting of an automobile,a painting of a frog,0.3319,0.3571,0.0252,flipped,0.3319,0.9558,10
+cifar_33,a painting of a deer,a painting of a ship,0.3306,0.3055,0.0251,upright,0.3055,0.9918,10
+custom_30,a pencil sketch of a castle,a pencil sketch of a bouquet of flowers,0.316,0.3409,0.0249,flipped,0.3131,0.9449,10
+cifar_09,a painting of an automobile,a painting of a bird,0.3296,0.3076,0.0221,upright,0.3076,0.9338,10
+custom_10,a watercolor painting of a red panda,a watercolor painting of a bowl of fruit,0.3651,0.3434,0.0216,upright,0.3333,0.947,10
+cifar_14,a painting of an automobile,a painting of a horse,0.336,0.3147,0.0213,upright,0.312,0.919,10
+custom_00,an oil painting of an owl,an oil painting of a sailboat,0.3345,0.3132,0.0213,upright,0.3124,0.9425,10
+custom_40,a watercolor painting of an old woman,a watercolor painting of an old man,0.3254,0.3465,0.0212,flipped,0.3251,0.612,10
+custom_20,an ink drawing of a cottage,an ink drawing of a penguin,0.3003,0.321,0.0207,flipped,0.2852,0.883,10
+cifar_06,a painting of an airplane,a painting of a horse,0.3067,0.3273,0.0206,flipped,0.3037,0.9161,10
+cifar_12,a painting of an automobile,a painting of a dog,0.3286,0.3092,0.0194,upright,0.3038,0.9246,10
+cifar_11,a painting of an automobile,a painting of a deer,0.3318,0.3131,0.0187,upright,0.3057,0.8907,10
+custom_43,a charcoal drawing of a rabbit,a charcoal drawing of a skull,0.3657,0.3471,0.0186,upright,0.3436,0.9492,10
+custom_49,a pencil sketch of a waterfall,a pencil sketch of an owl,0.3185,0.3367,0.0182,flipped,0.3078,0.9116,10
+cifar_17,a painting of a bird,a painting of a cat,0.31,0.3264,0.0165,flipped,0.3073,0.8623,10
+cifar_15,a painting of an automobile,a painting of a ship,0.3254,0.3096,0.0158,upright,0.3049,0.8737,10
+cifar_01,a painting of an airplane,a painting of a bird,0.3282,0.3137,0.0146,upright,0.3117,0.869,10
+custom_35,an ink drawing of a teddy bear,an ink drawing of a giraffe,0.318,0.3325,0.0145,flipped,0.3058,0.8415,10
+custom_37,an ink drawing of a bouquet of flowers,an ink drawing of a library,0.3098,0.2953,0.0145,upright,0.286,0.7516,10
+cifar_43,a painting of a horse,a painting of a truck,0.321,0.3354,0.0144,flipped,0.3196,0.9786,10
+custom_13,an oil painting of an elephant,an oil painting of an owl,0.3464,0.3324,0.014,upright,0.3247,0.9381,10
+custom_34,a watercolor painting of an elephant,a watercolor painting of a dolphin,0.3553,0.3418,0.0135,upright,0.3353,0.9547,10
+custom_38,a woodcut print of a library,a woodcut print of an old man,0.32,0.3335,0.0135,flipped,0.3155,0.7385,10
+custom_48,a woodcut print of a tiger,a woodcut print of an owl,0.338,0.3509,0.0129,flipped,0.3319,0.8835,10
+cifar_08,a painting of an airplane,a painting of a truck,0.3284,0.3407,0.0123,flipped,0.3236,0.9507,10
+cifar_21,a painting of a bird,a painting of a horse,0.3245,0.336,0.0115,flipped,0.324,0.9895,10
+cifar_27,a painting of a cat,a painting of a horse,0.3204,0.3305,0.0101,flipped,0.3125,0.9133,10
+cifar_04,a painting of an airplane,a painting of a dog,0.3014,0.3104,0.0091,flipped,0.2937,0.8691,10
+cifar_38,a painting of a dog,a painting of a truck,0.3156,0.3247,0.0091,flipped,0.3049,0.9003,10
+custom_22,a pencil sketch of a cottage,a pencil sketch of a lion,0.328,0.3371,0.0091,flipped,0.3126,0.9494,10
+cifar_32,a painting of a deer,a painting of a horse,0.3398,0.3316,0.0082,upright,0.327,0.9417,10
+cifar_29,a painting of a cat,a painting of a truck,0.3231,0.315,0.0081,upright,0.3054,0.9336,10
+custom_24,a pencil sketch of people at a campfire,a pencil sketch of a forest,0.3241,0.316,0.0081,upright,0.3095,0.8565,10
+cifar_22,a painting of a bird,a painting of a ship,0.3161,0.3235,0.0074,flipped,0.3104,0.9347,10
+cifar_19,a painting of a bird,a painting of a dog,0.3158,0.3224,0.0066,flipped,0.3102,0.8804,10
+cifar_34,a painting of a deer,a painting of a truck,0.3228,0.3163,0.0066,upright,0.3089,0.938,10
+cifar_28,a painting of a cat,a painting of a ship,0.3187,0.3249,0.0062,flipped,0.3151,0.9775,10
+custom_15,a street art of a kitchen,a street art of a waterfall,0.2946,0.3004,0.0058,flipped,0.2833,0.6897,10
+custom_04,a woodcut print of a kitchen,a woodcut print of a bouquet of flowers,0.325,0.3296,0.0047,flipped,0.309,0.6327,10
+custom_12,a watercolor painting of a butterfly,a watercolor painting of a snowy mountain village,0.3321,0.3367,0.0046,flipped,0.3193,0.9333,10
+custom_45,a pencil sketch of people at a campfire,a pencil sketch of a cottage,0.3358,0.3399,0.0041,flipped,0.3271,0.961,10
+cifar_37,a painting of a dog,a painting of a ship,0.3198,0.3238,0.0039,flipped,0.3162,0.9933,10
+custom_01,a charcoal drawing of a bowl of fruit,a charcoal drawing of a duck,0.3596,0.3635,0.0039,flipped,0.3492,0.925,10
+cifar_07,a painting of an airplane,a painting of a ship,0.3319,0.3293,0.0026,upright,0.3251,0.9279,10
+cifar_36,a painting of a dog,a painting of a horse,0.3235,0.3259,0.0024,flipped,0.3193,0.8817,10
+custom_02,a charcoal drawing of a rabbit,a charcoal drawing of a red panda,0.3731,0.3708,0.0023,upright,0.3629,0.9605,10
+cifar_42,a painting of a horse,a painting of a ship,0.3242,0.3263,0.0021,flipped,0.3209,0.9987,10
+cifar_00,a painting of an airplane,a painting of an automobile,0.3232,0.3222,0.001,upright,0.3146,0.882,10
+cifar_25,a painting of a cat,a painting of a dog,0.3267,0.3257,0.001,upright,0.319,0.9533,10
+custom_09,an oil painting of a tiger,an oil painting of a red panda,0.342,0.3424,0.0004,flipped,0.3328,0.8518,10
+cifar_16,a painting of an automobile,a painting of a truck,0.3299,0.3301,0.0003,flipped,0.3267,0.5937,10

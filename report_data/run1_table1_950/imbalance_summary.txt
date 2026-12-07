@@ -1,0 +1,37 @@
+95 pairs. median gap 0.022, max gap 0.108
+
+20 most imbalanced pairs (w = 0.5):
+custom_14  gap 0.108  upright 0.344  flipped 0.236  | an oil painting of a tiger | an oil painting of a city skyline
+custom_06  gap 0.086  upright 0.276  flipped 0.362  | a street art of a castle | a street art of a sailboat
+custom_29  gap 0.082  upright 0.365  flipped 0.283  | an oil painting of a penguin | an oil painting of a forest
+custom_18  gap 0.062  upright 0.346  flipped 0.284  | a charcoal drawing of a kitchen | a charcoal drawing of an old woman
+cifar_35   gap 0.062  upright 0.299  flipped 0.361  | a painting of a dog | a painting of a frog
+custom_41  gap 0.060  upright 0.295  flipped 0.355  | an oil painting of a castle | an oil painting of an elephant
+custom_19  gap 0.059  upright 0.361  flipped 0.303  | a watercolor painting of a penguin | a watercolor painting of a waterfall
+custom_03  gap 0.056  upright 0.348  flipped 0.292  | a lithograph of a snowy mountain village | a lithograph of a city skyline
+cifar_20   gap 0.055  upright 0.299  flipped 0.354  | a painting of a bird | a painting of a frog
+cifar_40   gap 0.052  upright 0.354  flipped 0.302  | a painting of a frog | a painting of a ship
+custom_46  gap 0.050  upright 0.354  flipped 0.303  | a woodcut print of a butterfly | a woodcut print of a lion
+custom_25  gap 0.050  upright 0.299  flipped 0.350  | a lithograph of a cottage | a lithograph of an owl
+custom_33  gap 0.048  upright 0.299  flipped 0.347  | a woodcut print of a bowl of fruit | a woodcut print of a lighthouse
+custom_11  gap 0.047  upright 0.363  flipped 0.315  | a lithograph of a rabbit | a lithograph of a waterfall
+custom_47  gap 0.046  upright 0.308  flipped 0.354  | a watercolor painting of an old woman | a watercolor painting of people at a campfire
+cifar_26   gap 0.044  upright 0.311  flipped 0.355  | a painting of a cat | a painting of a frog
+custom_31  gap 0.043  upright 0.362  flipped 0.319  | a charcoal drawing of a cottage | a charcoal drawing of a city skyline
+custom_16  gap 0.042  upright 0.344  flipped 0.302  | a pencil sketch of a library | a pencil sketch of a forest
+cifar_39   gap 0.041  upright 0.355  flipped 0.314  | a painting of a frog | a painting of a horse
+cifar_05   gap 0.040  upright 0.318  flipped 0.358  | a painting of an airplane | a painting of a frog
+
+distribution of the gap over all pairs:
+  gap 0.00 to 0.01:  24 pairs  (25%)
+  gap 0.01 to 0.02:  17 pairs  (18%)
+  gap 0.02 to 0.03:  18 pairs  (19%)
+  gap 0.03 to 0.05:  24 pairs  (25%)
+  gap 0.05 to 0.08:   9 pairs  (9%)
+  gap 0.08 to 1.00:   3 pairs  (3%)
+
+cifar: 45 pairs, mean gap 0.021, median 0.019, max 0.062
+custom: 50 pairs, mean gap 0.032, median 0.031, max 0.108
+stronger view: upright in 42 pairs, flipped in 53 pairs
+gap >= 0.03: 36 pairs, mean alignment 0.301
+gap <  0.03: 59 pairs, mean alignment 0.315

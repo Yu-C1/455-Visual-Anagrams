@@ -1,0 +1,30 @@
+{
+ "pairs": "prompts/cifar.csv",
+ "out": "results/ours_cifar",
+ "embeds": null,
+ "views": [
+  "identity",
+  "vflip"
+ ],
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "weights": null,
+ "reduction": "mean",
+ "guidance": 7.0,
+ "guidance2": 4.0,
+ "steps": 50,
+ "negative_prompting": false,
+ "only": null,
+ "limit": null,
+ "fake": false
+}
