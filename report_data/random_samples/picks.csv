@@ -1,0 +1,13 @@
+pair_id,seed,image,alignment,concealment
+cifar_03,9,results/ours_cifar/cifar_03_seed009.png,0.3025395274162292,0.8852463960647583
+cifar_29,7,results/ours_cifar/cifar_29_seed007.png,0.3128920793533325,0.9987489581108092
+cifar_03,2,results/ours_cifar/cifar_03_seed002.png,0.3309611678123474,0.949201762676239
+cifar_35,2,results/ours_cifar/cifar_35_seed002.png,0.3253253102302551,0.994031548500061
+cifar_10,5,results/ours_cifar/cifar_10_seed005.png,0.3205763101577759,0.9986703395843506
+cifar_06,0,results/ours_cifar/cifar_06_seed000.png,0.3073774576187134,0.9887312054634094
+custom_43,5,results/ours_custom/custom_43_seed005.png,0.3574639558792114,0.9997094869613647
+custom_42,8,results/ours_custom/custom_42_seed008.png,0.2898817956447601,0.8024275898933411
+custom_33,6,results/ours_custom/custom_33_seed006.png,0.3320243954658508,0.9927881956100464
+custom_21,4,results/ours_custom/custom_21_seed004.png,0.3232667744159698,0.7620527744293213
+custom_30,9,results/ours_custom/custom_30_seed009.png,0.3178853392601013,0.9895575046539308
+custom_37,2,results/ours_custom/custom_37_seed002.png,0.3063604831695556,0.8202966451644897
