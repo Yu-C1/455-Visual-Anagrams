@@ -8,8 +8,6 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{xcolor}
-\usepackage{algorithm}
-\usepackage{algorithmic}
 
 % red placeholders for things the team still has to fill in
 \newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
@@ -33,330 +31,209 @@ University of Washington, CSE 455 \\
 \begin{abstract}
 A visual anagram is a single picture that shows one thing normally and something
 else after a simple change, such as turning it upside down. Geng, Park and Owens
-showed that a pretrained text-to-image diffusion model can make these pictures
-without any extra training: at every denoising step, the image is looked at
-through each view, the model predicts the noise for that view's prompt, and the
-predictions are averaged. We reimplemented this method from scratch on top of
-DeepFloyd IF. We built the views (flips, rotations, color inversion, patch
-shuffles and a jigsaw puzzle) and tested that they meet the paper's
-``orthogonality'' condition, wrote the two-stage multi-view sampler, and scored
-the results with CLIP against a reimplementation of Tancik's baseline. Our method
-beats the baseline on both of our prompt datasets, and our ablations and failure
-cases agree with the paper. We also tried one extension: weighting the views
-unequally to fix prompt pairs where one view is much weaker than the other.
+showed that a pretrained diffusion model can make these pictures without any
+training: at every denoising step, the image is looked at through each view, the
+model predicts the noise for that view's prompt, and the predictions are averaged.
+We reimplemented this method on top of DeepFloyd IF: the views (flips, rotations,
+color inversion, patch shuffle and a jigsaw puzzle), the two-stage sampler, and a
+CLIP evaluation against Tancik's baseline. Our method beats the baseline on both
+of our prompt datasets, and our ablations and failure cases agree with the paper.
+We also tried weighting the views unequally to fix prompt pairs where one view is
+much weaker than the other.
 \end{abstract}
 
 %=====================================================================
 \section{Introduction}
 %=====================================================================
 
-Optical illusions that change when you rotate or flip them have a long history
-in art. Making them by hand is hard, because every stroke has to make sense in
-two ways at once. Recent text-to-image diffusion models can draw almost anything
-from a sentence, which raises a natural question: can they draw a picture that
-matches one sentence when upright and a different sentence when upside down?
+Optical illusions that change when you flip them are hard to make by hand,
+because every stroke has to make sense in two ways at once. Visual
+Anagrams~\cite{geng2024visual} makes them with a pretrained text-to-image
+diffusion model. A diffusion model makes an image by starting from pure noise and
+removing a little noise at a time. At each step, the method shows the model the
+current noisy image through every view (for example, upright and flipped), asks it
+to predict the noise for each view's prompt, maps each prediction back to the
+upright frame, and averages them. The final image then has to satisfy all prompts
+at once. The method only works for views that keep the noise looking like noise,
+which in practice means \emph{orthogonal} transforms such as pixel permutations.
 
-Visual Anagrams~\cite{geng2024visual} answers yes with a simple idea. A diffusion
-model makes an image by starting from pure noise and removing a little noise at a
-time. At each step, the method shows the model the current noisy image through
-every view (for example, upright and flipped), asks it to predict the noise for
-each view's prompt, maps each prediction back to the upright frame, and averages
-them. The final image then has to satisfy all prompts at once. No training is
-needed, and any pretrained pixel-space diffusion model can be used.
-
-The method only works for certain views. The paper shows that a view has to keep
-the statistics of the noise unchanged; in practice this means the view must be an
-\emph{orthogonal} transform, such as a permutation of the pixels or a sign flip.
-
-For our final project we reimplemented the full method and its evaluation. Our
-contributions are:
-\begin{itemize}
-  \item A from-scratch implementation of the views (vertical and horizontal flip,
-  rotations by 90/180/270 degrees, color inversion, patch shuffle, and a $4\times4$
-  jigsaw puzzle), with tests that check the orthogonality condition, plus two
-  views that break it on purpose.
-  \item A multi-view sampler for both stages of DeepFloyd IF~\cite{deepfloyd2023if}
-  ($64\times64$ and $256\times256$).
-  \item A CLIP-based evaluation that follows the paper's alignment and concealment
-  scores, a reimplementation of Tancik's baseline~\cite{tancik2023illusion}, and
-  the paper's ablations (guidance scale, mean vs.\ alternating, negative prompting).
-  \item An extension that replaces the equal average with a weighted average, and
-  a study of whether this helps unbalanced prompt pairs.
-\end{itemize}
-All code is in our GitHub repository: \url{https://github.com/Yu-C1/455-Visual-Anagrams}.
+We reimplemented the full method and its evaluation. Our contributions are:
+(1) the views, including a $4\times4$ jigsaw puzzle, with tests of the
+orthogonality condition and two views that break it on purpose;
+(2) a multi-view sampler for both stages of DeepFloyd IF~\cite{deepfloyd2023if};
+(3) a CLIP evaluation with the paper's alignment and concealment scores, a
+reimplementation of Tancik's baseline~\cite{tancik2023illusion}, and the paper's
+ablations; and (4) an extension that weights the views unequally. All code is at
+\url{https://github.com/Yu-C1/455-Visual-Anagrams}.
 
 \paragraph{Team contributions.}
 \todo{Each member: check and edit your own line.}
-\begin{itemize}
-  \item \textbf{\todo{Name A}}: set up the environment and models on the H200 GPU,
-  cached the T5 text embeddings, wrote the generation scripts and Slurm jobs, ran
-  the large experiments, and ran the Table~\ref{tab:ablation} ablations.
-  \item \textbf{\todo{Name B}}: designed and implemented the views
-  (\texttt{anagrams/views/}), including the jigsaw puzzle, wrote the view tests and
-  the orthogonality checks, made the view figures, and ran the failure cases.
-  \item \textbf{\todo{Name C}}: wrote the multi-view denoising loop for Stage I and
-  Stage II (\texttt{anagrams/sampler.py}) and its tests, produced the first flip
-  illusion, ran the 3- and 4-view experiments, and added view weighting to the loop.
-  \item \textbf{\todo{Name D}}: built the two prompt-pair datasets, the CLIP scoring
-  code, the Tancik baseline, Table~\ref{tab:main}, the density plot, and the
-  imbalance analysis for the weighting extension.
-\end{itemize}
+\textbf{\todo{Name A}} set up the models on the H200 GPU, cached the text
+embeddings, wrote the generation scripts and Slurm jobs, and ran the large
+experiments and the ablations.
+\textbf{\todo{Name B}} designed and implemented the views
+(\texttt{anagrams/views/}), including the jigsaw, wrote the view tests, made the
+view figures, and ran the failure cases.
+\textbf{\todo{Name C}} wrote the multi-view denoising loop for both stages
+(\texttt{anagrams/sampler.py}) and its tests, ran the 3- and 4-view experiments,
+and added view weighting to the loop.
+\textbf{\todo{Name D}} built the prompt-pair datasets, the CLIP scoring code, the
+Tancik baseline, Table~\ref{tab:main}, the density plot, and the imbalance
+analysis for the weighting extension.
 
 %=====================================================================
 \section{Related work}
 %=====================================================================
 
-\paragraph{Diffusion models.} Diffusion models~\cite{sohl2015deep,ho2020denoising,song2021score}
-generate data by learning to undo a process that slowly adds Gaussian noise. They
-are now the standard tool for text-to-image generation. Classifier-free
-guidance~\cite{ho2022classifier} makes samples follow the text prompt more
-closely by mixing the model's predictions with and without the prompt.
-Imagen~\cite{saharia2022photorealistic} and DeepFloyd IF~\cite{deepfloyd2023if}
-work directly on pixels in a cascade (a small image first, then upscaling), and
-condition on a large T5 text encoder~\cite{raffel2020exploring}. Stable
-Diffusion~\cite{rombach2022high} instead works in the latent space of an
-autoencoder. Visual Anagrams needs a pixel-space model, because a view such as a
-flip of the latent is not the same as a flip of the image.
+\paragraph{Diffusion models.} Diffusion models~\cite{ho2020denoising,song2021score}
+generate images by learning to undo a process that slowly adds Gaussian noise.
+Classifier-free guidance~\cite{ho2022classifier} makes samples follow the prompt
+more closely. DeepFloyd IF~\cite{deepfloyd2023if}, like
+Imagen~\cite{saharia2022photorealistic}, works directly on pixels in two stages (a
+small image, then upscaling). Visual Anagrams needs such a pixel-space model: in a
+latent model like Stable Diffusion~\cite{rombach2022high}, flipping the latent is
+not the same as flipping the image.
 
-\paragraph{Combining several denoising signals.} Several methods combine more than
-one noise prediction during sampling. Composable diffusion~\cite{liu2022compositional}
-adds the predictions for several prompts to make an image that contains all of
-them. MultiDiffusion~\cite{bartal2023multidiffusion} runs the model on
-overlapping crops and averages the results to make panoramas and region-controlled
-images. Visual Anagrams follows the same idea, but each prediction is made on a
-transformed copy of the image and mapped back before averaging.
+\paragraph{Combining denoising signals.} Composable
+diffusion~\cite{liu2022compositional} adds the predictions for several prompts,
+and MultiDiffusion~\cite{bartal2023multidiffusion} averages predictions on
+overlapping crops. Visual Anagrams follows the same idea, but each prediction is
+made on a transformed copy of the image and mapped back before averaging.
 
-\paragraph{Illusions with generative models.} Tancik's Illusion
-Diffusion~\cite{tancik2023illusion} makes rotation illusions with Stable Diffusion
-by switching between the upright and the rotated view at every other step. This
-is the main baseline in the paper and in our report. Burgert et
-al.~\cite{burgert2023diffusion} optimize an image directly with score
-distillation sampling, the loss from DreamFusion~\cite{poole2023dreamfusion}, so
-that each view matches its prompt; this is slow and gives lower quality. Before
-deep learning, hybrid images~\cite{oliva2006hybrid} combined the low frequencies
-of one image with the high frequencies of another, so that the picture changes
-with viewing distance. The same authors later extended Visual Anagrams to such
-non-geometric illusions with factorized diffusion~\cite{geng2024factorized}.
+\paragraph{Illusions.} Tancik's Illusion Diffusion~\cite{tancik2023illusion} makes
+rotation illusions with Stable Diffusion by switching between the views at every
+other step; it is the main baseline. Burgert et al.~\cite{burgert2023diffusion}
+optimize an image with score distillation so that each view matches its prompt,
+which is slow. Hybrid images~\cite{oliva2006hybrid} mix the low frequencies of one
+image with the high frequencies of another.
 
 %=====================================================================
 \section{Method}
 %=====================================================================
 
-\subsection{Background: diffusion sampling with guidance}
+\paragraph{Background.} A diffusion model is trained on noisy images
+$x_t = \sqrt{\bar\alpha_t}\, x_0 + \sqrt{1-\bar\alpha_t}\, \epsilon$ with
+$\epsilon \sim \mathcal{N}(0, I)$, and the network $\epsilon_\theta(x_t, t, y)$
+learns to predict $\epsilon$ from the noisy image and a prompt $y$. Sampling
+starts from pure noise and repeatedly predicts the noise and removes part of it.
+With classifier-free guidance~\cite{ho2022classifier} the prediction is
+$\hat\epsilon_\theta = \epsilon_\theta(x_t, t, \varnothing) + \gamma\,(\epsilon_\theta(x_t, t, y) - \epsilon_\theta(x_t, t, \varnothing))$,
+with guidance scale $\gamma$. DeepFloyd IF also predicts a per-pixel
+variance~\cite{nichol2021improved}, so its network outputs 6 channels: 3 for the
+noise and 3 for the variance.
 
-A diffusion model is trained on noisy images
-\begin{equation}
-x_t = \sqrt{\bar\alpha_t}\, x_0 + \sqrt{1-\bar\alpha_t}\, \epsilon,
-\qquad \epsilon \sim \mathcal{N}(0, I),
-\label{eq:forward}
-\end{equation}
-where $x_0$ is a clean image and $\bar\alpha_t$ goes from about 1 (little noise)
-to about 0 (pure noise) as the timestep $t$ grows. The network
-$\epsilon_\theta(x_t, t, y)$ learns to predict the noise $\epsilon$ given the
-noisy image and a text prompt $y$. To make an image, we start from pure noise
-$x_T$ and repeat: predict the noise, then let the scheduler take a small step that
-removes part of it. With classifier-free guidance~\cite{ho2022classifier}, the
-prediction used at each step is
-\begin{equation}
-\hat\epsilon_\theta(x_t, t, y) = \epsilon_\theta(x_t, t, \varnothing)
- + \gamma \big( \epsilon_\theta(x_t, t, y) - \epsilon_\theta(x_t, t, \varnothing) \big),
-\label{eq:cfg}
-\end{equation}
-where $\varnothing$ is the empty prompt and $\gamma$ is the guidance scale
-($\gamma = 7$ in our main runs).
-
-DeepFloyd IF also predicts a per-pixel variance for each step~\cite{nichol2021improved}.
-Its network outputs 6 channels: the first 3 are the noise and the last 3 are the
-variance.
-
-\subsection{Multi-view denoising}
-
-A \emph{view} $v$ is a fixed transformation of an image, for example ``turn it
-upside down''. Given $N$ views $v_1, \dots, v_N$ and $N$ prompts
-$y_1, \dots, y_N$, we want one image $x_0$ such that $v_i(x_0)$ looks like
-$y_i$ for every $i$. Visual Anagrams changes only one line of the sampler: the
-noise estimate becomes
+\paragraph{Multi-view denoising.} A \emph{view} $v$ is a fixed transformation of
+an image, such as ``turn it upside down''. Given views $v_1, \dots, v_N$ and prompts
+$y_1, \dots, y_N$, Visual Anagrams replaces the noise estimate with
 \begin{equation}
 \tilde\epsilon = \frac{1}{N} \sum_{i=1}^{N}
  v_i^{-1}\Big( \hat\epsilon_\theta\big(v_i(x_t), t, y_i\big) \Big).
 \label{eq:multiview}
 \end{equation}
 In words: look at the noisy image through each view, predict the noise for that
-view's prompt, undo the view on the prediction, and average. Only one image $x_t$
-is ever updated. Algorithm~\ref{alg:sampler} shows the full loop.
+view's prompt, undo the view on the prediction, and average. The predicted
+variance is mapped back and averaged the same way. Only one image is ever updated.
 
-\begin{algorithm}[t]
-\caption{Multi-view sampling (one stage)}
-\label{alg:sampler}
-\begin{algorithmic}
-\STATE \textbf{input:} views $v_1..v_N$, prompts $y_1..y_N$, weights $w_1..w_N$ (default $1/N$)
-\STATE $x_T \sim \mathcal{N}(0, I)$
-\FOR{$t = T, \dots, 1$}
-  \STATE $\tilde\epsilon \leftarrow 0$, $\tilde\sigma \leftarrow 0$
-  \FOR{$i = 1, \dots, N$}
-    \STATE $\epsilon_i, \sigma_i \leftarrow$ guided prediction (Eq.~\ref{eq:cfg}) on $v_i(x_t)$ with prompt $y_i$
-    \STATE $\tilde\epsilon \leftarrow \tilde\epsilon + w_i\, v_i^{-1}(\epsilon_i)$
-    \STATE $\tilde\sigma \leftarrow \tilde\sigma + w_i\, v_i^{-1}(\sigma_i)$ \COMMENT{variance moves with the pixels}
-  \ENDFOR
-  \STATE $x_{t-1} \leftarrow$ scheduler step with $(\tilde\epsilon, \tilde\sigma)$
-\ENDFOR
-\STATE \textbf{return} $x_0$
-\end{algorithmic}
-\end{algorithm}
-
-\paragraph{Why the views must be orthogonal.} The model was trained only on
-inputs that look like Eq.~\ref{eq:forward}. Suppose a view is a linear map $A$.
-Then the model sees
-$A x_t = \sqrt{\bar\alpha_t}\,(A x_0) + \sqrt{1-\bar\alpha_t}\,(A \epsilon)$.
-This still looks like a normal training input only if $A\epsilon$ is still
-standard Gaussian noise. Since $A\epsilon \sim \mathcal{N}(0, A A^\top)$, we
-need $A A^\top = I$, so $A$ must be orthogonal. If it is not, the noise has the
+\paragraph{Why the views must be orthogonal.} If a view is a linear map $A$, the
+model sees $A x_t = \sqrt{\bar\alpha_t}\,(A x_0) + \sqrt{1-\bar\alpha_t}\,(A \epsilon)$.
+This looks like a normal training input only if $A\epsilon \sim \mathcal{N}(0, AA^\top)$
+is still standard noise, so we need $AA^\top = I$. Otherwise the noise has the
 wrong strength or neighboring pixels become correlated, and the model is asked to
-denoise something it has never seen. Permutations of pixels (flips, rotations by
-multiples of 90 degrees, shuffles) and color inversion ($A = -I$) are all
-orthogonal. A bonus is that the inverse of an orthogonal view is easy:
-$A^{-1} = A^\top$.
+denoise something it has never seen. Pixel permutations (flips, 90-degree
+rotations, shuffles) and color inversion ($A=-I$) are orthogonal.
 
 \subsection{Views}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/all_views.png}
-\caption{Our views applied to a test image. The last two (\texttt{scale15} and
-\texttt{rot45}) break the orthogonality condition on purpose and are used for the
-failure cases.}
+\includegraphics[width=0.55\linewidth]{figures/all_views.png}
+\caption{Our views applied to a test image. The last two (\texttt{scale15},
+\texttt{rot45}) break orthogonality on purpose.}
 \label{fig:views}
 \end{figure}
 
 Figure~\ref{fig:views} shows every view we built. Each view has a
-\texttt{forward} and an \texttt{inverse} function and works on tensors of shape
-[batch, channels, height, width] at both $64\times64$ and $256\times256$.
+\texttt{forward} and an \texttt{inverse} function and works at both
+$64\times64$ and $256\times256$.
 
 \paragraph{One implementation for all permutations.} Flips, rotations, patch
-shuffles and the jigsaw only move pixels. We store each of them as a table
-\texttt{perm} of length $H \cdot W$, where output pixel $i$ takes the value of
-input pixel \texttt{perm[i]}. The inverse is \texttt{argsort(perm)}. To build the
-table for a flip or rotation, we simply flip or rotate a grid of pixel indices.
-This way every view is checked by the same code, and new views only need a new
-table.
+shuffles and the jigsaw only move pixels, so we store each as a table
+\texttt{perm} where output pixel $i$ takes the value of input pixel
+\texttt{perm[i]}; the inverse is \texttt{argsort(perm)}. To build the table for a
+flip or rotation, we flip or rotate a grid of pixel indices. Color inversion maps
+$x \to -x$; its variance channels are not negated, since a variance is positive.
+The patch shuffle cuts the image into a $4\times4$ grid and shuffles the squares
+with a fixed seed.
 
-\paragraph{Color inversion.} \texttt{negate} maps $x \to -x$. It changes values,
-not positions. The variance channels must not be negated (a variance is always
-positive), so for this view the variance is left unchanged, as in the original
-code.
-
-\paragraph{Patch shuffle.} The image is cut into a $4 \times 4$ grid of squares
-and the squares are shuffled with a fixed random seed.
-
-\paragraph{Jigsaw.} This is the most involved view
-(Figure~\ref{fig:jigsaw}). The image is cut into a $4\times4$ puzzle: 4 corner
-pieces, 8 edge pieces and 4 center pieces, with round tabs and holes between
-them. We place the tabs so that the whole layout looks the same after a
-90-degree rotation. Because of this, all corners have the same shape, all
-centers have the same shape, and all 8 edge pieces have the same shape (up to
-rotation, and a one-cell shift along the border). A piece can therefore move to
-any slot of its own type: we rotate it (and shift it, for edges) so that it fits
-the new slot exactly, and the result is still a permutation of the pixels. The
-pieces are shuffled with a fixed seed, and every piece is required to move.
+\paragraph{Jigsaw.} The image is cut into a $4\times4$ puzzle with round tabs
+(Figure~\ref{fig:jigsaw}). We place the tabs so that the layout looks the same
+after a 90-degree rotation, so all corners, all edges and all centers have the
+same shape up to rotation. A piece can then move to any slot of its own type by
+rotating it (and shifting edge pieces by one cell), and the result is still a
+permutation. The piece map is drawn at $64\times64$ and scaled up by 4 for Stage
+II, so both stages see the same puzzle.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/view_jigsaw_pieces.png}
-\caption{The jigsaw view. Left to right: test image with the piece outlines,
-the same image after the jigsaw, each piece in its own color, and the colored
-pieces after the jigsaw. Every piece lands exactly in a slot of its own shape.}
+\caption{The jigsaw view. Left to right: test image with piece outlines, after the
+jigsaw, each piece in its own color, and the colored pieces after the jigsaw.}
 \label{fig:jigsaw}
 \end{figure}
 
-\paragraph{Same puzzle at both resolutions.} Stage I works at $64\times64$ and
-Stage II at $256\times256$, and both must see the same rearrangement. The patch
-shuffle order depends only on the seed, and the jigsaw piece map is drawn at
-$64\times64$ and scaled up by 4. We test that the $256\times256$ shuffle is
-exactly the $64\times64$ shuffle with every pixel blown up into a $4\times4$
-block.
+\paragraph{Tests.} For every view and both sizes we check that
+\texttt{inverse(forward(x))} gives back $x$ exactly, that each table is a true
+permutation, and that the view keeps noise standard Gaussian. On samples of
+$\mathcal{N}(0,1)$, all nine valid views give mean 0.000, standard deviation 1.000
+and neighbor correlation 0.000.
 
-\paragraph{Tests.} For every view and both sizes we check that (1)
-\texttt{inverse(forward(x))} gives back exactly $x$; (2) the view keeps noise
-standard Gaussian; and (3) each permutation table is a true permutation. For (2)
-we apply the view to $64\times3\times H\times W$ samples of $\mathcal{N}(0,1)$
-and measure the mean, the standard deviation, and the correlation between
-neighboring pixels. All nine valid views give mean 0.000, standard deviation
-1.000 and neighbor correlation 0.000 (to three decimals) at both sizes. The two
-invalid views are discussed in Section~\ref{sec:failure}.
+\subsection{Two-stage generation and view weighting}
 
-\subsection{Two-stage generation with DeepFloyd IF}
+DeepFloyd IF makes a $64\times64$ image in Stage I, where the layout (and most of
+the illusion) is decided, and upscales it to $256\times256$ in Stage II. Both
+stages must use Eq.~\ref{eq:multiview}; otherwise Stage II adds details that fit
+only the upright view. Stage II also receives the Stage I result (upscaled, noise
+level 250) as a conditioning image, which goes through the same view as the noisy
+input.
 
-DeepFloyd IF makes an image in two stages. Stage I turns a prompt and pure noise
-into a $64\times64$ image; this is where the layout, and so most of the illusion,
-is decided. Stage II upscales to $256\times256$ and adds detail. Both stages must
-use the multi-view update: if Stage II ran normally with only the first prompt,
-the added details would fit only the upright view and would break the other ones.
-In Stage II the model also receives the Stage I result (upscaled and lightly
-noised, noise level 250) as a conditioning image. This image goes through the
-same view as the noisy input before it is given to the model.
-
-\subsection{Extension: weighting the views}
-
-Equation~\ref{eq:multiview} gives every view the same weight $1/N$. For some prompt
-pairs, one prompt is much easier to draw than the other, and the result looks
-like one subject much more than the other. We replace the average with a
-weighted average $\tilde\epsilon = \sum_i w_i\, v_i^{-1}(\epsilon_i)$ with
-$\sum_i w_i = 1$ (the predicted variance uses the same weights). With two views
-there is a single parameter $w$, the weight on the upright view; $w = 0.5$ is the
-original method.
+\paragraph{Extension: weighting the views.} For some prompt pairs one prompt is
+much easier to draw, and the result looks mostly like that subject. We replace the
+average with $\tilde\epsilon = \sum_i w_i\, v_i^{-1}(\epsilon_i)$, $\sum_i w_i = 1$.
+With two views there is one parameter $w$, the weight on the upright view;
+$w = 0.5$ is the original method.
 
 %=====================================================================
 \section{Experiments}
 %=====================================================================
 
-\subsection{Setup}
+\paragraph{Setup.} We use DeepFloyd IF-I-M and IF-II-M in half precision, 50 steps
+per stage, guidance 7 (Stage I) and 4 (Stage II), on one NVIDIA H200 on the UW
+Tillicum cluster, with cached T5 prompt embeddings. \todo{A: add seconds per image
+and total GPU hours.} We use two sets of prompt pairs, with 10 seeds per pair:
+\textbf{CIFAR}, all 45 pairs of the CIFAR-10 classes~\cite{krizhevsky2009learning}
+(``a painting of a cat''); and \textbf{Custom}, 50 pairs of one style and two
+subjects drawn from our own lists (``an oil painting of a tiger'' / ``an oil
+painting of a city skyline''). The paper's own pairs are not published.
 
-\paragraph{Models and settings.} We use DeepFloyd IF-I-M for Stage I and IF-II-M
-for Stage II, the same sizes as the paper, in half precision. Each stage runs 50
-denoising steps. The guidance scale is 7 in Stage I and 4 in Stage II. All runs
-were done on one NVIDIA H200 GPU on the UW Tillicum cluster. Prompt embeddings
-from T5 were computed once and cached, so the large text encoder did not have to
-be loaded for every run. \todo{A: add seconds per image and total GPU hours.}
+\paragraph{Metrics.} Following the paper, we use CLIP~\cite{radford2021learning}
+(ViT-B/32). For views $v_1, v_2$ and prompts $y_1, y_2$, $S_{ij}$ is the cosine
+similarity between $v_i(x)$ and $y_j$. The \emph{alignment} $A = \min_i S_{ii}$ is
+how well the worse view matches its prompt. The \emph{concealment}
+$C = \frac{1}{N}\operatorname{tr}(\mathrm{softmax}(S/\tau))$, averaged over both
+softmax directions, is 0.5 at chance and 1 when every view clearly picks its own
+prompt. We use $\tau = 0.01$, CLIP's own temperature.
 
-\paragraph{Prompt pairs.} Every method is scored on the same pairs, with 10
-samples (seeds 0--9) per pair:
-\begin{itemize}
-  \item \textbf{CIFAR}: all 45 pairs of the 10 CIFAR-10 classes~\cite{krizhevsky2009learning},
-  written as ``a painting of a cat'', ``a painting of a dog'', and so on.
-  \item \textbf{Custom}: 50 pairs, each one style and two subjects, such as ``an oil
-  painting of a tiger'' / ``an oil painting of a city skyline''. Styles and subjects
-  were drawn at random from our own lists (8 styles such as oil painting, lithograph
-  and charcoal drawing). The paper's own 50 pairs are not published, so these
-  numbers are not directly comparable to the paper's ``Ours'' dataset.
-\end{itemize}
-
-\paragraph{Metrics.} Following the paper, we score each illusion with
-CLIP~\cite{radford2021learning}. For an image with views $v_1, v_2$ and prompts
-$y_1, y_2$ we build a $2\times2$ matrix $S_{ij}$, the cosine similarity between the
-CLIP embedding of $v_i(x)$ and of $y_j$. The \emph{alignment score}
-$A = \min_i S_{ii}$ is how well the worse view matches its own prompt. The
-\emph{concealment score} $C = \frac{1}{N}\operatorname{tr}\big(\mathrm{softmax}(S/\tau)\big)$,
-averaged over the softmax over prompts and the softmax over views, measures
-whether each view is recognized as its own prompt and not the other one. $C$ is
-0.5 at chance and 1 when every view clearly picks its own prompt. We use CLIP
-ViT-B/32 with OpenAI weights and $\tau = 0.01$ (CLIP's own temperature). We report
-the mean over all images and the 90th and 95th percentiles, as the paper does.
-
-\paragraph{Baseline.} We reimplemented Tancik's method~\cite{tancik2023illusion}
-with Stable Diffusion v1.5: DDIM with 50 steps, guidance 7.5, $512\times512$
-images, switching between the upright and the flipped view at every step. For
-scoring, we decode the final image once and flip that image. We did not run
-Burgert et al.~\cite{burgert2023diffusion}, which the paper reports takes over a
-week of GPU time for 10 samples per pair; we copy its numbers from the paper.
+\paragraph{Baseline.} We reimplemented Tancik's method with Stable Diffusion v1.5
+(DDIM, 50 steps, guidance 7.5, $512\times512$), switching between upright and
+flipped at every step. Burgert et al.\ takes over a week of GPU time, so we copy
+its numbers from the paper.
 
 \subsection{Main results}
 
 \begin{table}[t]
-\caption{Vertical flip illusions, 10 samples per prompt pair. $A$: alignment,
-$C$: concealment; subscripts are percentiles. ``Paper'' rows are copied from
-Geng et al.~\cite{geng2024visual}. Our rows use CLIP ViT-B/32 with $\tau = 0.01$.
-The last column is our concealment recomputed with $\tau = 0.1$
-(Section~\ref{sec:temperature}).}
+\caption{Vertical flip illusions, 10 samples per pair. Subscripts are percentiles.
+``Paper'' rows are from Geng et al.~\cite{geng2024visual}. The last column is our
+concealment with $\tau = 0.1$ (Section~\ref{sec:discussion}).}
 \label{tab:main}
 \centering
 \small
@@ -376,83 +253,63 @@ Custom & Ours (our run)   & \textbf{0.307} & \textbf{0.345} & \textbf{0.354} & \
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:main} shows the main comparison on vertical flips. On both
-datasets our method beats Tancik's baseline on mean alignment (0.312 vs.\ 0.296 on
-CIFAR, 0.307 vs.\ 0.299 on custom) and on mean concealment (0.908 vs.\ 0.878, and
-0.851 vs.\ 0.810). This is the same ranking as in the paper.
+On both datasets our method beats Tancik's baseline on mean alignment (0.312 vs.\
+0.296 on CIFAR, 0.307 vs.\ 0.299 on custom) and on mean concealment (0.908 vs.\
+0.878, and 0.851 vs.\ 0.810), the same ranking as in the paper
+(Table~\ref{tab:main}). Figure~\ref{fig:density} shows why: our two views are
+balanced, while in Tancik's illusions the flipped view is usually weaker.
+Figure~\ref{fig:random} shows 12 illusions picked at random; most work (an airplane
+that becomes a deer, an owl that becomes a penguin), and some are weak (in the
+airplane / horse pair the airplane is hard to see).
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.8\linewidth]{figures/density.png}
-\caption{Density of CLIP scores for the upright view ($x$) and the flipped view
-($y$), each with its own prompt. Up and to the right is better; points on the
-dashed line are balanced. Our illusions sit on the diagonal, while Tancik's
-illusions sit below it, meaning the flipped view is usually the weaker one.}
+\includegraphics[width=0.5\linewidth]{figures/density.png}
+\caption{CLIP score of the upright view ($x$) vs.\ the flipped view ($y$). Points
+on the dashed line are balanced. Ours sits on the diagonal; Tancik sits below it.}
 \label{fig:density}
 \end{figure}
 
-Figure~\ref{fig:density} shows the full distribution, in the style of the paper's
-Fig.~4. Our clouds are centered on the diagonal, so the two views are about
-equally good. Tancik's clouds sit below the diagonal, especially on the custom
-pairs, so the upright view usually wins. Averaging both views at every step keeps
-them balanced, while switching between them does not.
-
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/random_samples.png}
-\caption{Random (not hand-picked) samples from our main run: 6 from the CIFAR set
-(top two rows) and 6 from the custom set (bottom two rows). Each pair of images
-is one illusion, shown upright and flipped.}
+\includegraphics[width=0.8\linewidth]{figures/random_samples.png}
+\caption{Random (not hand-picked) samples: 6 CIFAR (top two rows) and 6 custom
+(bottom two rows), each shown upright and flipped.}
 \label{fig:random}
 \end{figure}
-
-Figure~\ref{fig:random} shows 12 illusions picked at random from the 950 in
-Table~\ref{tab:main}. Most of them work: an airplane that becomes a deer, a dog
-that becomes a frog, an owl that becomes a penguin, a rabbit that becomes a
-skull. Some are weaker, for example the airplane / horse pair, where the airplane
-is hard to see.
 
 \subsection{Other views and more than two views}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/views_showcase.png}
-\caption{Illusions with each of our views (hand-picked from 8 seeds for each of 3
-prompt pairs per view). Each pair of images is one illusion: as generated (left)
+\caption{Illusions with each view (hand-picked from 8 seeds), as generated (left)
 and after the view (right).}
 \label{fig:showcase}
 \end{figure}
 
-Figure~\ref{fig:showcase} shows illusions made with our other views. Rotations,
-color inversion and the jigsaw work well: a snowy village becomes a horse when
-rotated by 90 degrees, a teddy bear becomes a rabbit when rotated by 180 degrees,
-a snowman becomes an owl when the colors are inverted, and a puppy becomes a cat
-when the jigsaw pieces are rearranged. The patch shuffle was the hardest view. We
-used ``pixel art'' prompts for it, where hard square edges look natural, but the
-results are still less convincing than for the other views.
+Rotations, color inversion and the jigsaw work well (Figure~\ref{fig:showcase}): a
+snowy village becomes a horse when rotated by 90 degrees, a snowman becomes an owl
+when the colors are inverted, and a puppy becomes a cat when the jigsaw pieces are
+rearranged. The patch shuffle was the hardest view, even with ``pixel art''
+prompts. With 3 views the results are reasonable, but 4 views are much harder
+(Figure~\ref{fig:multiview}). \todo{C: compare mean vs.\ alternating for 4 views,
+and say how many of the 8 seeds worked.}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\linewidth]{figures/multiview.png}
-\caption{Illusions with 3 and 4 views (rotations by 0, 90, 180 and 270 degrees),
-with the mean and the alternating update. Each row is one image shown under each
-view.}
+\includegraphics[width=0.55\linewidth]{figures/multiview.png}
+\caption{Illusions with 3 and 4 views (rotations by 0, 90, 180, 270 degrees), with
+the mean and the alternating update. Each row is one image under each view.}
 \label{fig:multiview}
 \end{figure}
-
-The method also works with more than two views (Figure~\ref{fig:multiview}). With
-3 views the result is reasonable: the fish in the rotated view is clear. With 4
-views it becomes much harder, and both the mean and the alternating update tend
-to draw one animal that is only loosely readable as the four subjects.
-\todo{C: compare mean vs.\ alternating for 4 views in a sentence or two, and say
-how many of the 8 seeds worked.}
 
 \subsection{Ablations}
 
 \begin{table}[t]
-\caption{Ablations on the custom set (500 images each). Each row changes one
-setting from our default ($\gamma = 7$, mean update, no negative prompt).
-Paper numbers are on the paper's own prompt set.}
+\caption{Ablations on the custom set (500 images each), changing one setting from
+our default ($\gamma = 7$, mean update, no negative prompt). Paper numbers use the
+paper's own prompts.}
 \label{tab:ablation}
 \centering
 \small
@@ -464,152 +321,90 @@ Guidance & $\gamma = 3$ & 0.293 & 0.787 & 0.239 & 0.537 \\
          & $\gamma = 7$ (default) & 0.307 & 0.851 & 0.255 & 0.567 \\
          & $\gamma = 10$ & 0.308 & 0.857 & 0.259 & 0.576 \\
 \midrule
-Update   & mean (default) & 0.307 & 0.851 & 0.255 & 0.567 \\
-         & alternating & 0.307 & 0.850 & 0.252 & 0.560 \\
-\midrule
-Negative prompt & no (default) & 0.307 & 0.851 & 0.255 & 0.567 \\
-                & yes & 0.298 & 0.873 & 0.240 & 0.576 \\
+Update   & alternating & 0.307 & 0.850 & 0.252 & 0.560 \\
+Negative prompt & yes & 0.298 & 0.873 & 0.240 & 0.576 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:ablation} repeats the paper's ablations. The trends match the
-paper. A low guidance scale ($\gamma = 3$) clearly hurts both scores, while
-$\gamma = 10$ is about the same as $\gamma = 7$. The mean and the alternating
-update give almost the same scores for two views. Negative prompting (using the
-other view's subject as the negative prompt) slightly raises concealment and
-slightly lowers alignment, the same trade-off the paper reports.
+The trends in Table~\ref{tab:ablation} match the paper: $\gamma = 3$ hurts both
+scores while $\gamma = 10$ is about the same as $\gamma = 7$; the mean and
+alternating updates are almost equal for two views; and negative prompting raises
+concealment slightly at the cost of alignment.
 \todo{A: add one example figure from \texttt{report\_data/run2\_table2/} if there is space.}
 
 \subsection{Failure cases: views that are not orthogonal}
-\label{sec:failure}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=0.85\linewidth]{figures/failure_cases.png}
-\caption{The same prompts and seed with a valid view (top) and two invalid views.
-Left of each pair: the image as generated; right: after the view.
-\texttt{scale15} multiplies pixels by 1.5; \texttt{rot45} rotates by 45 degrees
-with bilinear interpolation.}
+\includegraphics[width=0.6\linewidth]{figures/failure_cases.png}
+\caption{Same prompts and seed with a valid view (top) and two invalid views.
+Left of each pair: as generated; right: after the view.}
 \label{fig:failure}
 \end{figure}
 
-To check that the orthogonality condition really matters, we built two views that
-break it on purpose:
-\begin{itemize}
-  \item \texttt{scale15} multiplies every pixel by 1.5. It is linear and easy to
-  undo, but $AA^\top = 2.25\,I$, so the noise the model sees has standard
-  deviation 1.50 instead of 1.
-  \item \texttt{rot45} rotates by 45 degrees with bilinear interpolation. Every new
-  pixel is a blend of up to four old ones, so the noise gets weaker (standard
-  deviation 0.61) and neighboring pixels become correlated (0.27 instead of 0).
-  About 17\% of the image (the corners) rotates out of the frame and is filled with
-  zeros, so this view cannot be undone exactly either.
-\end{itemize}
-Both fail our noise test, while all valid views pass it. We then generated
-illusions with them, using the same two prompt pairs and four seeds as a working
-\texttt{vflip} illusion (Figure~\ref{fig:failure}). With \texttt{vflip} both pairs
-work. With \texttt{scale15} the images are covered in bright color speckle; a rough
-layout of the first prompt survives, but the second prompt never appears. (Scaling
-does not move any pixels, so ``the image after the view'' is the same picture, just
-brighter, and could never show a different subject.) With \texttt{rot45} the result
-is almost pure noise. To put a number on it, the mean absolute difference between
-neighboring pixels in the final images (0--255 scale) is 4.3 for \texttt{vflip},
-55.8 for \texttt{scale15} and 76.2 for \texttt{rot45}: the invalid views leave 13 to
-18 times more pixel-level noise. This agrees with the paper's argument: if the view
-changes the statistics of the noise, denoising breaks down.
+We built two views that break orthogonality on purpose. \texttt{scale15}
+multiplies every pixel by 1.5, so the noise has standard deviation 1.50.
+\texttt{rot45} rotates by 45 degrees with bilinear interpolation, which blends
+neighboring pixels: the noise drops to 0.61 and neighbors become correlated (0.27).
+Both fail our noise test. With the same prompts and seeds as a working flip
+illusion (Figure~\ref{fig:failure}), \texttt{scale15} gives images covered in
+color speckle where only the first prompt survives, and \texttt{rot45} gives almost
+pure noise. The mean difference between neighboring pixels (0--255) is 4.3 for the
+flip, 55.8 for \texttt{scale15} and 76.2 for \texttt{rot45}. This agrees with the
+paper: if a view changes the noise statistics, denoising breaks down.
 
 \subsection{Extension: weighting the views}
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/weights.png}
-\caption{Effect of the weight $w$ on the upright view, over all 95 prompt pairs.
-Left: CLIP score of each view with its own prompt. Right: alignment score (the
-worse of the two views). $w = 0.5$ is the original method.}
+\includegraphics[width=0.85\linewidth]{figures/weights.png}
+\caption{Effect of the weight $w$ on the upright view over all 95 pairs. Left: CLIP
+score of each view with its own prompt. Right: alignment. $w = 0.5$ is the paper.}
 \label{fig:weights}
 \end{figure}
 
-First we checked whether unbalanced pairs exist. For each prompt pair we measured
-the gap between the two views' CLIP scores with $w = 0.5$. The median gap over the
-95 pairs is 0.022 and the largest is 0.108 (``a tiger'' / ``a city skyline'', where
-the tiger dominates). About 40\% of the pairs have a gap of at least 0.03.
-\todo{D/C: add the imbalance histogram from \texttt{scripts/make\_figures.py} if
-there is space.}
-
-We then generated every pair again with $w \in \{0.3, 0.4, 0.6, 0.7\}$ (3,800 extra
-images, same seeds). Figure~\ref{fig:weights} shows the result. The weight works
-as expected: giving a view more weight raises its own score and lowers the other
-one. But averaged over all pairs, $w = 0.5$ has the best alignment on both
-datasets, because the gain on one view is paid for by the other.
-
-The weight helps only when it is chosen per pair. We picked the best $w$ for each
-pair on seeds 0--4 and measured alignment on seeds 5--9. Over all pairs this gives
-almost nothing (+0.001), but on the unbalanced pairs (gap $\geq 0.03$) alignment
-rises by +0.006, and on the worst pair (tiger / city skyline) from 0.233 to 0.290.
-The best weight almost always favors the weaker view (correlation $-0.72$ between
-the gap and the best $w$). So weighting is a useful knob for hard prompt pairs, but
-not a better default. \todo{C: one sentence on the time-varying weight schedule,
-if there are results.}
+With $w = 0.5$, the median gap between the two views' CLIP scores is 0.022 and the
+largest is 0.108 (``a tiger'' / ``a city skyline''). We regenerated every pair with
+$w \in \{0.3, 0.4, 0.6, 0.7\}$ (3,800 extra images). Giving a view more weight
+raises its score and lowers the other one, so on average $w = 0.5$ is best
+(Figure~\ref{fig:weights}). The weight only helps when chosen per pair: picking $w$
+on seeds 0--4 and testing on seeds 5--9 raises alignment by +0.006 on unbalanced
+pairs (gap $\geq 0.03$), and from 0.233 to 0.290 on the tiger / skyline pair. The
+best weight almost always favors the weaker view (correlation $-0.72$).
+\todo{C: one sentence on the time-varying weight schedule, if there are results.}
 
 %=====================================================================
 \section{Discussion}
+\label{sec:discussion}
 %=====================================================================
 
-\paragraph{What worked.} The method is simple to implement once the pieces are
-in place: the sampler change is a few lines, and most of our effort went into the
-views, the two-stage setup and the evaluation. Our results reproduce the paper's
-main claims: the method beats Tancik's baseline on both metrics, its two views are
-balanced, the ablation trends match, and views that break the orthogonality
-condition fail exactly as predicted. Building all permutation views from a single
-``index table'' made the views easy to test, and made the jigsaw (the hardest view)
-manageable.
+\paragraph{What worked.} The sampler change is only a few lines; most of the work
+was the views, the two-stage setup and the evaluation. Our results reproduce the
+paper's main claims: the method beats Tancik's baseline, its views are balanced,
+the ablation trends match, and non-orthogonal views fail as predicted.
 
-\paragraph{The concealment numbers.}
-\label{sec:temperature}
-Our concealment scores (0.81 to 0.91) are much higher than the paper's (0.55 to
-0.62), for both our method and the baseline. This is not because our illusions are
-better. The paper does not say which CLIP model or temperature $\tau$ it uses. We
-used CLIP's own temperature, $\tau = 0.01$, which makes the softmax very sharp: a
-difference of 0.05 in cosine similarity is already enough to give almost all the
-weight to one prompt. When we recompute concealment from our saved scores with
-$\tau = 0.1$, we get 0.622 for our method and 0.605 for Tancik on CIFAR, almost
-exactly the paper's 0.624 and 0.595 (last column of Table~\ref{tab:main}). The
-ranking of the methods is the same for every $\tau$ we tried. A side effect of the
-sharp softmax is that the 90th and 95th percentiles of $C$ are all about 0.999 and
-do not separate the methods. Our alignment is also a little higher than the
-paper's, which we think comes from using a different CLIP model.
+\paragraph{The concealment numbers.} Our concealment (0.81 to 0.91) is much higher
+than the paper's (0.55 to 0.62) for both methods. This comes from the temperature:
+the paper does not give $\tau$, and our $\tau = 0.01$ makes the softmax very sharp.
+With $\tau = 0.1$ we get 0.622 for ours and 0.605 for Tancik on CIFAR, almost
+exactly the paper's 0.624 and 0.595, and the ranking is the same for every $\tau$
+we tried.
 
-\paragraph{Weaknesses.} The method has clear limits. Some prompt pairs fail
-because the two subjects do not share a usable layout. The patch shuffle and 4-view
-illusions are much weaker than flips and rotations. Each view needs one model call
-per step, so $N$ views cost $N$ times as much. The views must be orthogonal, which
-rules out many interesting transforms such as small rotations or zooms. Finally,
-CLIP scores are only a rough measure of illusion quality: a high score does not
-always mean that a person can see both subjects. \todo{Anyone: add anything else
-that did not work, e.g. problems during setup or runs.}
+\paragraph{Weaknesses.} Some prompt pairs fail because the subjects do not share a
+usable layout. Patch shuffle and 4-view illusions are much weaker. $N$ views cost
+$N$ model calls per step. The orthogonality condition rules out small rotations
+and zooms. CLIP scores are only a rough measure of whether a person sees both
+subjects. \todo{Anyone: add anything else that did not work.}
 
 %=====================================================================
 \section{Future work}
 %=====================================================================
 
-With more time we would:
-\begin{itemize}
-  \item Run a small user study, since CLIP does not always agree with what people see.
-  \item Score the non-flip views (rotations, jigsaw, color inversion) with CLIP
-  across many prompt pairs, instead of only showing examples.
-  \item Use the larger IF-I-XL model and the $1024\times1024$ upscaler, which the
-  paper uses for its best-looking results.
-  \item Choose the view weights automatically, for example by measuring the
-  imbalance early in sampling and adjusting $w$ on the fly.
-  \item Try views that are orthogonal but not permutations, such as an orthogonal
-  color transform, and illusions based on frequencies like hybrid
-  images~\cite{oliva2006hybrid, geng2024factorized}.
-  \item Run Burgert et al.'s method on a subset of prompt pairs to complete the
-  comparison.
-\end{itemize}
-
-\todo{Check length: the limit is about 10 pages. Remove or shrink figures if needed.}
+With more time we would run a small user study, score the non-flip views with CLIP
+over many prompt pairs, use the larger IF-I-XL model, choose the view weights
+automatically during sampling, and try frequency-based illusions like hybrid
+images~\cite{oliva2006hybrid, geng2024factorized}.
 
 \small
 \bibliographystyle{plain}
