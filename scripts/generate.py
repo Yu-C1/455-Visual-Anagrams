@@ -1,4 +1,5 @@
 import argparse
+import csv
 import json
 import os
 import time
@@ -8,7 +9,7 @@ from diffusers import DDPMScheduler
 from PIL import Image
 
 from anagrams.prompts import all_prompts, load_pairs
-from anagrams.sampler import generate_illusion, load_views
+from anagrams.sampler import generate_illusion, load_views, switch_weights
 
 
 class FakeUNet(torch.nn.Module):
@@ -46,6 +47,10 @@ def main():
     ap.add_argument("--views", nargs=2, default=["identity", "vflip"])
     ap.add_argument("--seeds", nargs="+", type=int, default=list(range(10)))
     ap.add_argument("--weights", nargs=2, type=float)
+    ap.add_argument("--schedule-from")
+    ap.add_argument("--early-frac", type=float, default=0.5)
+    ap.add_argument("--early-weight", type=float, default=0.7)
+    ap.add_argument("--min-gap", type=float, default=0.03)
     ap.add_argument("--reduction", default="mean")
     ap.add_argument("--guidance", type=float, default=7.0)
     ap.add_argument("--guidance2", type=float, default=4.0)
@@ -61,6 +66,12 @@ def main():
         pairs = {k: pairs[k] for k in args.only}
     if args.limit:
         pairs = dict(list(pairs.items())[:args.limit])
+    gaps = {}
+    if args.schedule_from:
+        assert args.weights is None
+        with open(args.schedule_from) as f:
+            gaps = {r["pair_id"]: float(r["gap_at_05_seeds0to4"]) for r in csv.DictReader(f)}
+        pairs = {k: v for k, v in pairs.items() if abs(gaps.get(k, 0)) >= args.min_gap}
     views = load_views(args.views)
 
     os.makedirs(args.out, exist_ok=True)
@@ -107,10 +118,17 @@ def main():
         else:
             unconds = [emb(""), emb("")]
 
+        weights = args.weights
+        if args.schedule_from:
+            weak = 1 if gaps[pid] > 0 else 0
+            early = [1 - args.early_weight, 1 - args.early_weight]
+            early[weak] = args.early_weight
+            weights = switch_weights(early, args.early_frac)
+
         img64, img256 = generate_illusion(stage1, stage2, views, conds, unconds, seed,
                                           steps1=args.steps, steps2=args.steps,
                                           guidance1=args.guidance, guidance2=args.guidance2,
-                                          reduction=args.reduction, weights=args.weights, device=device)
+                                          reduction=args.reduction, weights=weights, device=device)
 
         name = f"{pid}_seed{seed:03d}.png"
         save_png(img64, f"{extra}/{name}")
