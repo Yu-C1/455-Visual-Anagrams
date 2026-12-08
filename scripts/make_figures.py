@@ -15,6 +15,8 @@ from anagrams.prompts import load_pairs
 OUT = "report_data/figures"
 WEIGHTS = [0.3, 0.4, 0.5, 0.6, 0.7]
 FOLDER = {0.3: "ours_w03", 0.4: "ours_w04", 0.5: "ours", 0.6: "ours_w06", 0.7: "ours_w07"}
+PICKS = {"vflip": 0, "rot90": 0, "rot180": 0, "negate": 0, "patch_shuffle": 0, "jigsaw": 0}
+FOUR_VIEW_SEEDS = [0, 1, 2, 3]
 SETTING = {f"{name}_{d}": w for w, name in FOLDER.items() for d in ("cifar", "custom")}
 
 
@@ -155,6 +157,44 @@ def contact_sheets():
         sheet.save(f"{OUT}/run3_contact/{os.path.basename(folder.rstrip('/'))}.jpg", quality=85)
 
 
+def fig_views():
+    items = [(name, f"results/run3_views/{name}/seed{seed}_256.png") for name, seed in PICKS.items()]
+    items = [(name, path) for name, path in items if os.path.exists(path)]
+    if not items:
+        return
+    cols = 2
+    rows = (len(items) + cols - 1) // cols
+    fig, axes = plt.subplots(rows, cols, figsize=(cols * 4, rows * 2.3), squeeze=False)
+    for ax in axes.flat:
+        ax.axis("off")
+    for ax, (name, path) in zip(axes.flat, items):
+        ax.imshow(Image.open(path).convert("RGB"))
+        ax.set_title(name, fontsize=9)
+    fig.tight_layout()
+    fig.savefig(f"{OUT}/views_showcase.png", dpi=200)
+    plt.close(fig)
+
+
+def fig_four_views(suffix=""):
+    folders = [f"results/run3_views/four_views_mean{suffix}", f"results/run3_views/four_views_alternate{suffix}"]
+    if not all(os.path.exists(f"{f}/seed{FOUR_VIEW_SEEDS[0]}_256.png") for f in folders):
+        return
+    fig, axes = plt.subplots(len(FOUR_VIEW_SEEDS), 2, figsize=(12, len(FOUR_VIEW_SEEDS) * 1.6), squeeze=False)
+    for r, seed in enumerate(FOUR_VIEW_SEEDS):
+        for c, (folder, title) in enumerate(zip(folders, ("mean (Eq. 2)", "alternating"))):
+            ax = axes[r][c]
+            ax.imshow(Image.open(f"{folder}/seed{seed}_256.png").convert("RGB"))
+            ax.set_xticks([])
+            ax.set_yticks([])
+            if r == 0:
+                ax.set_title(title, fontsize=10)
+            if c == 0:
+                ax.set_ylabel(f"seed {seed}", fontsize=8)
+    fig.tight_layout()
+    fig.savefig(f"{OUT}/four_views_mean_vs_alternate{suffix}.png", dpi=200)
+    plt.close(fig)
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     pairs = {**load_pairs("prompts/cifar.csv"), **load_pairs("prompts/custom.csv")}
@@ -164,6 +204,9 @@ def main():
     fig_random_samples(pairs)
     fig_before_after(pairs, worst)
     contact_sheets()
+    fig_views()
+    fig_four_views()
+    fig_four_views("_b")
     print("saved to", OUT)
     for f in sorted(glob.glob(f"{OUT}/*.png")):
         print(" ", f)
