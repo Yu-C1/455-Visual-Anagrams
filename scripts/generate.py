@@ -52,6 +52,8 @@ def main():
     ap.add_argument("--early-weight", type=float, default=0.7)
     ap.add_argument("--min-gap", type=float, default=0.03)
     ap.add_argument("--favor-late", action="store_true")
+    ap.add_argument("--gain", type=float)
+    ap.add_argument("--max-weight", type=float, default=0.9)
     ap.add_argument("--reduction", default="mean")
     ap.add_argument("--guidance", type=float, default=7.0)
     ap.add_argument("--guidance2", type=float, default=4.0)
@@ -73,6 +75,12 @@ def main():
         with open(args.schedule_from) as f:
             gaps = {r["pair_id"]: float(r["gap_at_05_seeds0to4"]) for r in csv.DictReader(f)}
         pairs = {k: v for k, v in pairs.items() if abs(gaps.get(k, 0)) >= args.min_gap}
+
+    def strength(pid):
+        if args.gain is None:
+            return args.early_weight
+        return min(0.5 + args.gain * abs(gaps[pid]), args.max_weight)
+
     views = load_views(args.views)
 
     os.makedirs(args.out, exist_ok=True)
@@ -80,6 +88,9 @@ def main():
     os.makedirs(extra, exist_ok=True)
     with open(args.out.rstrip("/") + "_config.json", "w") as f:
         json.dump(vars(args), f, indent=1)
+    if args.schedule_from:
+        with open(args.out.rstrip("/") + "_pair_weights.json", "w") as f:
+            json.dump({pid: round(strength(pid), 4) for pid in pairs}, f, indent=1)
 
     todo = [(pid, seed) for pid in pairs for seed in args.seeds
             if not os.path.exists(f"{args.out}/{pid}_seed{seed:03d}.png")]
@@ -122,8 +133,8 @@ def main():
         weights = args.weights
         if args.schedule_from:
             weak = 1 if gaps[pid] > 0 else 0
-            favored = [1 - args.early_weight, 1 - args.early_weight]
-            favored[weak] = args.early_weight
+            favored = [1 - strength(pid), 1 - strength(pid)]
+            favored[weak] = strength(pid)
             if args.favor_late:
                 weights = switch_weights([0.5, 0.5], args.early_frac, late=favored)
             else:

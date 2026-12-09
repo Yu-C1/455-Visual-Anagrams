@@ -13,9 +13,11 @@ OUT = "report_data/run4_schedule"
 FIG = "report_data/figures"
 MIN_GAP = 0.03
 REPORT = range(5, 10)
-CONDITIONS = ["equal (f=0)", "early 25%", "early 50%", "early 75%", "fixed (f=1)", "late 50%"]
+CONDITIONS = ["equal (f=0)", "early 25%", "early 50%", "early 75%", "fixed (f=1)", "late 50%",
+              "prop 25%", "prop 50%"]
 SCHEDULE = {"sched_early025": "early 25%", "sched_early050": "early 50%",
-            "sched_early075": "early 75%", "sched_late050": "late 50%"}
+            "sched_early075": "early 75%", "sched_late050": "late 50%",
+            "sched_prop025": "prop 25%", "sched_prop050": "prop 50%"}
 
 
 def mean(xs):
@@ -73,7 +75,9 @@ def main():
     lines = [f"{len(pairs)} imbalanced pairs (|gap| >= {MIN_GAP} at w=0.5 on seeds 0-4), early weight 0.7 for the weaker view",
              "scores on seeds 5-9 (not used to choose the pairs or the favored view)",
              "",
-             "condition      n_pairs  alignment  weak_view  strong_view  gap    A - A(equal)  95% CI"]
+             "gap = mean(strong - weak); |gap| = mean over pairs of |strong - weak| for that pair",
+             "",
+             "condition      n_pairs  alignment  weak_view  strong_view  gap     |gap|  A - A(equal)  95% CI"]
     base = per_pair("equal (f=0)", 0, REPORT)
     summary = {}
     for c in CONDITIONS:
@@ -85,9 +89,23 @@ def main():
         diffs = [a[p] - base[p] for p in common]
         lo, hi = interval(diffs)
         summary[c] = (mean(a.values()), mean(weak.values()), mean(strong.values()))
+        absgap = mean(abs(strong[p] - weak[p]) for p in a)
         lines.append(f"{c:<14} {len(a):<8} {mean(a.values()):.3f}      {mean(weak.values()):.3f}      "
                      f"{mean(strong.values()):.3f}        {mean(strong.values()) - mean(weak.values()):+.3f}  "
-                     f"{mean(diffs):+.4f}       [{lo:+.4f}, {hi:+.4f}]")
+                     f"{absgap:.3f}  {mean(diffs):+.4f}       [{lo:+.4f}, {hi:+.4f}]")
+
+    select = range(0, 5)
+    pts = []
+    for dose, c in [(0.55, "early 25%"), (0.6, "early 50%"), (0.65, "early 75%"), (0.7, "fixed (f=1)")]:
+        weak, strong = per_pair(c, 1, select), per_pair(c, 2, select)
+        if weak:
+            pts.append((dose, mean(strong.values()) - mean(weak.values())))
+    if len(pts) >= 2:
+        mx, my = mean(x for x, _ in pts), mean(y for _, y in pts)
+        slope = sum((x - mx) * (y - my) for x, y in pts) / sum((x - mx) ** 2 for x, _ in pts)
+        lines += ["", f"seeds 0-4: gap changes by {slope:+.3f} per unit of average weight on the weaker view",
+                  f"average weight shift needed to cancel a gap g: {-1 / slope:.2f} * g",
+                  f"gain for a 25% window: {-1 / slope / 0.25:.1f}    gain for a 50% window: {-1 / slope / 0.5:.1f}"]
 
     lines += ["", "same table on all 10 seeds (baseline is biased low here: pairs were chosen on seeds 0-4)",
               "condition      alignment  weak_view  strong_view"]
