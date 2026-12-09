@@ -1,0 +1,19 @@
+41 imbalanced pairs (|gap| >= 0.03 at w=0.5 on seeds 0-4), early weight 0.7 for the weaker view
+scores on seeds 5-9 (not used to choose the pairs or the favored view)
+
+condition      n_pairs  alignment  weak_view  strong_view  gap    A - A(equal)  95% CI
+equal (f=0)    41       0.303      0.307      0.343        +0.037  +0.0000       [+0.0000, +0.0000]
+early 25%      41       0.307      0.315      0.336        +0.022  +0.0046       [+0.0005, +0.0088]
+early 50%      41       0.307      0.321      0.328        +0.007  +0.0046       [+0.0004, +0.0086]
+early 75%      41       0.302      0.330      0.312        -0.018  -0.0007       [-0.0065, +0.0053]
+fixed (f=1)    41       0.294      0.336      0.299        -0.037  -0.0086       [-0.0153, -0.0013]
+late 50%       41       0.304      0.325      0.320        -0.006  +0.0019       [-0.0031, +0.0065]
+
+same table on all 10 seeds (baseline is biased low here: pairs were chosen on seeds 0-4)
+condition      alignment  weak_view  strong_view
+equal (f=0)    0.301      0.303      0.347
+early 25%      0.306      0.314      0.337
+early 50%      0.307      0.322      0.327
+early 75%      0.302      0.331      0.313
+fixed (f=1)    0.295      0.337      0.299
+late 50%       0.306      0.325      0.322
