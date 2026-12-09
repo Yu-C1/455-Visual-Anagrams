@@ -48,3 +48,20 @@ def test_half_schedule_differs_from_both_ends():
     half = run(switch_weights([0.3, 0.7], 0.5))
     assert not torch.allclose(half, run([0.3, 0.7]))
     assert not torch.allclose(half, run(None))
+
+
+def test_late_schedule_values():
+    s = switch_weights([0.5, 0.5], 0.5, late=[0.3, 0.7])
+    assert s(0) == [0.5, 0.5]
+    assert s(0.49) == [0.5, 0.5]
+    assert s(0.5) == [0.3, 0.7]
+
+
+def test_late_from_start_equals_fixed_weights():
+    assert torch.equal(run(switch_weights([0.5, 0.5], 0.0, late=[0.3, 0.7])), run([0.3, 0.7]))
+
+
+def test_late_half_differs_from_early_half():
+    early = run(switch_weights([0.3, 0.7], 0.5))
+    late = run(switch_weights([0.5, 0.5], 0.5, late=[0.3, 0.7]))
+    assert not torch.allclose(early, late)

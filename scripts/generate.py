@@ -51,6 +51,7 @@ def main():
     ap.add_argument("--early-frac", type=float, default=0.5)
     ap.add_argument("--early-weight", type=float, default=0.7)
     ap.add_argument("--min-gap", type=float, default=0.03)
+    ap.add_argument("--favor-late", action="store_true")
     ap.add_argument("--reduction", default="mean")
     ap.add_argument("--guidance", type=float, default=7.0)
     ap.add_argument("--guidance2", type=float, default=4.0)
@@ -121,9 +122,12 @@ def main():
         weights = args.weights
         if args.schedule_from:
             weak = 1 if gaps[pid] > 0 else 0
-            early = [1 - args.early_weight, 1 - args.early_weight]
-            early[weak] = args.early_weight
-            weights = switch_weights(early, args.early_frac)
+            favored = [1 - args.early_weight, 1 - args.early_weight]
+            favored[weak] = args.early_weight
+            if args.favor_late:
+                weights = switch_weights([0.5, 0.5], args.early_frac, late=favored)
+            else:
+                weights = switch_weights(favored, args.early_frac)
 
         img64, img256 = generate_illusion(stage1, stage2, views, conds, unconds, seed,
                                           steps1=args.steps, steps2=args.steps,

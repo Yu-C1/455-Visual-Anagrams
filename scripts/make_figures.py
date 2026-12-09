@@ -8,6 +8,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import MaxNLocator
 from PIL import Image, ImageDraw
 
 from anagrams.prompts import load_pairs
@@ -15,8 +16,40 @@ from anagrams.prompts import load_pairs
 OUT = "report_data/figures"
 WEIGHTS = [0.3, 0.4, 0.5, 0.6, 0.7]
 FOLDER = {0.3: "ours_w03", 0.4: "ours_w04", 0.5: "ours", 0.6: "ours_w06", 0.7: "ours_w07"}
-PICKS = {"vflip": 0, "rot90": 0, "rot180": 0, "negate": 0, "patch_shuffle": 0, "jigsaw": 0}
-FOUR_VIEW_SEEDS = [0, 1, 2, 3]
+PICKS = [("vflip", 0), ("rot90", 0), ("rot180", 0), ("negate", 0), ("patch_shuffle", 0), ("jigsaw", 0)]
+FOUR_VIEW_SEEDS = [0, 1, 2, 3, 4, 5, 6, 7]
+VIEW_NAMES = {"vflip": "vertical flip", "rot90": "90 degree rotation", "rot180": "180 degree rotation",
+              "negate": "color inversion", "patch_shuffle": "patch shuffle", "jigsaw": "jigsaw",
+              "three_views": "three views (0 / 90 / 180 degrees)"}
+PROMPTS = {
+    "vflip": ["a lithograph of waterfalls", "a lithograph of a deer"],
+    "vflip_b": ["an oil painting of a sailing ship", "an oil painting of a mountain lake"],
+    "vflip_c": ["a watercolor of a fox", "a watercolor of a bouquet of flowers"],
+    "rot90": ["an oil painting of a snowy mountain village", "an oil painting of a horse"],
+    "rot90_b": ["a lithograph of a waterfall", "a lithograph of an old woman"],
+    "rot90_c": ["an ink drawing of a penguin", "an ink drawing of a giraffe"],
+    "rot180": ["a watercolor of a teddy bear", "a watercolor of a rabbit"],
+    "rot180_b": ["an oil painting of a rabbit", "an oil painting of a duck"],
+    "rot180_c": ["a lithograph of a castle", "a lithograph of an owl"],
+    "negate": ["a pencil sketch of a cat", "a pencil sketch of a dog"],
+    "negate_b": ["an ink drawing of a snowman", "an ink drawing of an owl"],
+    "negate_c": ["a charcoal drawing of a lighthouse", "a charcoal drawing of a wolf"],
+    "negate_d": ["a lithograph of a skull", "a lithograph of a bouquet of flowers"],
+    "negate_e": ["an ink drawing of a candle", "an ink drawing of a penguin"],
+    "negate_f": ["a charcoal drawing of a full moon over a lake", "a charcoal drawing of a black cat"],
+    "patch_shuffle": ["a pixel art of a duck", "a pixel art of a rabbit"],
+    "patch_shuffle_b": ["a pixel art of a house", "a pixel art of a tree"],
+    "patch_shuffle_c": ["a pixel art of a cat", "a pixel art of a car"],
+    "jigsaw": ["an oil painting of a puppy", "an oil painting of a cat"],
+    "jigsaw_b": ["an oil painting of a teddy bear", "an oil painting of a bowl of fruit"],
+    "jigsaw_c": ["a watercolor of a panda", "a watercolor of a red barn"],
+    "three_views": ["an ink drawing of a bird", "an ink drawing of a fish", "an ink drawing of a rabbit"],
+    "three_views_b": ["an oil painting of a cat", "an oil painting of a horse", "an oil painting of a teapot"],
+    "four_views": ["an ink drawing of a bird", "an ink drawing of a fish", "an ink drawing of a rabbit",
+                   "an ink drawing of a giraffe"],
+    "four_views_b": ["an oil painting of a cat", "an oil painting of a horse", "an oil painting of a teapot",
+                     "an oil painting of a tree"],
+}
 SETTING = {f"{name}_{d}": w for w, name in FOLDER.items() for d in ("cifar", "custom")}
 
 
@@ -68,6 +101,7 @@ def fig_imbalance(scores, dataset):
         ax.axvline(x, color="gray", linestyle="--", linewidth=1)
     ax.set_xlabel("CLIP score of upright view - CLIP score of flipped view")
     ax.set_ylabel("number of prompt pairs")
+    ax.yaxis.set_major_locator(MaxNLocator(integer=True))
     ax.legend(frameon=False, fontsize=8)
     fig.tight_layout()
     fig.savefig(f"{OUT}/imbalance_distribution.png", dpi=200)
@@ -158,7 +192,7 @@ def contact_sheets():
 
 
 def fig_views():
-    items = [(name, f"results/run3_views/{name}/seed{seed}_256.png") for name, seed in PICKS.items()]
+    items = [(name, f"results/run3_views/{name}/seed{seed}_256.png") for name, seed in PICKS]
     items = [(name, path) for name, path in items if os.path.exists(path)]
     if not items:
         return
@@ -169,7 +203,9 @@ def fig_views():
         ax.axis("off")
     for ax, (name, path) in zip(axes.flat, items):
         ax.imshow(Image.open(path).convert("RGB"))
-        ax.set_title(name, fontsize=9)
+        base = name[:-2] if name[-2:] in ("_b", "_c", "_d", "_e", "_f") else name
+        prompts = "  /  ".join(short(p) for p in PROMPTS.get(name, []))
+        ax.set_title(f"{VIEW_NAMES.get(base, base)}\n{prompts}", fontsize=8)
     fig.tight_layout()
     fig.savefig(f"{OUT}/views_showcase.png", dpi=200)
     plt.close(fig)
@@ -190,6 +226,9 @@ def fig_four_views(suffix=""):
                 ax.set_title(title, fontsize=10)
             if c == 0:
                 ax.set_ylabel(f"seed {seed}", fontsize=8)
+    prompts = PROMPTS.get(f"four_views{suffix}", [])
+    fig.suptitle("views: 0 / 90 / 180 / 270 degrees      prompts: " + "  /  ".join(short(p) for p in prompts),
+                 fontsize=9)
     fig.tight_layout()
     fig.savefig(f"{OUT}/four_views_mean_vs_alternate{suffix}.png", dpi=200)
     plt.close(fig)

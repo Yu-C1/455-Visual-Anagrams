@@ -8,8 +8,9 @@ def load_views(views):
     return [get_view(v) if isinstance(v, str) else v for v in views]
 
 
-def switch_weights(early, frac):
-    late = [1 / len(early)] * len(early)
+def switch_weights(early, frac, late=None):
+    if late is None:
+        late = [1 / len(early)] * len(early)
 
     def schedule(progress):
         return early if progress < frac else late
