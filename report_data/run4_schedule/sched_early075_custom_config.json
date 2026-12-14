@@ -1,0 +1,35 @@
+{
+ "pairs": "prompts/custom.csv",
+ "out": "results/sched_early075_custom",
+ "embeds": null,
+ "views": [
+  "identity",
+  "vflip"
+ ],
+ "seeds": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "weights": null,
+ "schedule_from": "report_data/run2_weights_3800/weights_per_pair.csv",
+ "early_frac": 0.75,
+ "early_weight": 0.7,
+ "min_gap": 0.03,
+ "favor_late": false,
+ "reduction": "mean",
+ "guidance": 7.0,
+ "guidance2": 4.0,
+ "steps": 50,
+ "negative_prompting": false,
+ "only": null,
+ "limit": null,
+ "fake": false
+}
