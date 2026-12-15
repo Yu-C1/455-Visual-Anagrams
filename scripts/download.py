@@ -1,23 +1,6 @@
-"""Downloads every model the project uses into the Hugging Face cache, so runs work offline.
+"""Downloads all the models we use (DeepFloyd IF, Stable Diffusion 1.5, CLIP) to run work offline.
 
-Run once on a machine with internet (on Tillicum: the login node), with HF_HOME
-pointing at the shared cache:
-    HF_HOME=$PROJ/hf_cache python scripts/download.py
-    HF_HOME=$PROJ/hf_cache python scripts/download.py --only if clip      # some groups
-    python scripts/download.py --dry-run                                  # list, download nothing
-    python scripts/download.py --only embeds --embeds-dir $PROJ/embeddings
-
-Groups:
-    if      DeepFloyd IF stage I + II (M by default, as in the paper), fp16 weights only.
-            Gated: accept the license on both model pages on huggingface.co first, and
-            log in once with `hf auth login` (or set HF_TOKEN).
-    sd      Stable Diffusion 1.5, only the parts the Tancik baseline loads.
-    clip    CLIP ViT-B/32 (OpenAI weights) for the alignment/concealment metrics.
-    embeds  t5.pt from the GitHub release (needs the `gh` CLI, logged in, since the repo is private).
-            Not in the default set: --only embeds, or --embeds-dir.
-
-Files already in the cache are not downloaded again. The T5 text encoder is the same file
-in every IF repo, so after the first IF download it is reused, not fetched again.
+DeepFloyd IF needs accpeting its license on huggingface.co and run `hf auth login` first.
 """
 import argparse
 import os

@@ -1,11 +1,7 @@
-"""Generate one normal (non-illusion) image to check the setup, and time it.
+"""Makes one normal image (not an illusion) to check that the setup works.
 
-Run on a GPU node:
+Run on a GPU:
     python scripts/smoke_test.py
-    IF_STAGE1=DeepFloyd/IF-I-XL-v1.0 IF_STAGE2=DeepFloyd/IF-II-L-v1.0 python scripts/smoke_test.py
-
-Saves <RESULTS_DIR>/smoke_<stage1 name>.png and prints the numbers for the
-environment notes: versions, load time, seconds per image, peak GPU memory.
 """
 
 import os

@@ -1,15 +1,7 @@
-"""Encode every prompt with T5 once and save the embeddings to one file.
+"""Turns every prompt into T5 text embeddings once and saves them to one file.
 
-T5 is ~11 GB and slow to load. With this file, the sampler (and anyone testing
-on Colab) can skip it: load_models(load_text_encoder=False) + load_embeddings().
-
-Run on a GPU node:
-    IF_STAGE1=DeepFloyd/IF-I-XL-v1.0 python scripts/cache_embeddings.py --out $PROJ/embeddings/t5.pt
-
-Output: a dict saved with torch.save
-    {"model": <repo the T5 came from>,
-     "prompts": [...],
-     "embeds": {prompt: tensor of shape (77, 4096), float16}}
+Run on a GPU:
+    python scripts/cache_embeddings.py --out t5.pt
 """
 
 import argparse
@@ -48,7 +40,7 @@ def main():
     with torch.no_grad():
         for i in range(0, len(prompts), args.batch_size):
             batch = prompts[i:i + args.batch_size]
-            pe, _ = pipe.encode_prompt(batch, do_classifier_free_guidance=False)   # (B, 77, 4096)
+            pe, _ = pipe.encode_prompt(batch, do_classifier_free_guidance=False)
             for p, e in zip(batch, pe):
                 embeds[p] = e.to(torch.float16).cpu()
 

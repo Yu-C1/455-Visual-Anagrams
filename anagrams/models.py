@@ -1,17 +1,8 @@
-"""Load the two DeepFloyd IF stages once, the same way for everyone.
+"""Loads the two DeepFloyd IF models: stage I makes a 64x64 image, stage II upscales it to 256x256.
 
-Usage:
-    from anagrams.models import load_models, encode_prompts
     s1, s2 = load_models()
-    prompt_embeds, negative_embeds = encode_prompts(s1, ["an oil painting of an old man"])
 
-Parts the sampler uses:
-    s1.unet, s1.scheduler    stage I denoiser + noise schedule (64x64)
-    s2.unet, s2.scheduler    stage II denoiser + noise schedule (64 -> 256)
-    s2.image_noising_scheduler   adds noise to the stage I image before stage II
-
-Model size is chosen by argument or env var (IF_STAGE1 / IF_STAGE2).
-The default is M for both stages, which is what the paper used (Appendix A).
+Also turns prompts into text embeddings, or reads them from the file made by cache_embeddings.py.
 """
 
 import os
@@ -24,10 +15,8 @@ STAGE2_DEFAULT = os.environ.get("IF_STAGE2", "DeepFloyd/IF-II-M-v1.0")
 
 def load_models(stage1=None, stage2=None, device="cuda", dtype=torch.float16,
                 load_text_encoder=True):
-    """Return (s1, s2): the stage I and stage II pipelines.
-
-    load_text_encoder=False skips T5 (~11 GB). Use it when prompt embeddings
-    come from the cached file instead of s1.encode_prompt.
+    """Load both stages and return them as (s1, s2).
+    Set load_text_encoder=False to skip T5 when use saved embeddings.
     """
     stage1 = stage1 or STAGE1_DEFAULT
     stage2 = stage2 or STAGE2_DEFAULT
@@ -43,10 +32,9 @@ def load_models(stage1=None, stage2=None, device="cuda", dtype=torch.float16,
 
 @torch.no_grad()
 def encode_prompts(s1, prompts):
-    """Encode a list of prompts with T5.
+    """Turn a list of prompts into T5 embeddings.
 
-    Returns (prompt_embeds, negative_embeds), each of shape (len(prompts), 77, 4096).
-    negative_embeds is the empty-string embedding used for classifier-free guidance.
+    Returns two tensors: one for the prompts, one for the empty prompt.
     """
     if s1.text_encoder is None:
         raise ValueError("s1 was loaded with load_text_encoder=False; use cached embeddings")
@@ -54,11 +42,10 @@ def encode_prompts(s1, prompts):
 
 
 def load_embeddings(path, prompts=None, device="cuda"):
-    """Read the file written by scripts/cache_embeddings.py.
+    """Read saved embeddings from the file made by cache_embeddings.py.
 
-    With prompts=None, returns the whole {prompt: (77, 4096) tensor} dict.
-    With a list of prompts, returns one stacked tensor of shape (len(prompts), 77, 4096)
-    on `device`, in that order. Raises KeyError naming any prompt that is not cached.
+    Give a list of prompts to get one tensor, in the same order as the list.
+    Give no prompts to get everything as a {prompt: embedding} dict.
     """
     embeds = torch.load(path, map_location="cpu")["embeds"]
     if prompts is None:
