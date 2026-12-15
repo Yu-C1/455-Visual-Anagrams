@@ -6,6 +6,40 @@ Illusions with Diffusion Models* (Geng, Park, Owens, CVPR 2024).
 Setup: `pip install -r requirements.txt` then `pip install -e .` (so scripts can import `anagrams`).
 Tests: `python -m pytest` (CPU, no model downloads).
 
+## Models, setup and ablations (A)
+
+| file | what it does |
+|---|---|
+| `scripts/download.py` | downloads DeepFloyd IF, Stable Diffusion 1.5 and CLIP into the Hugging Face cache, so runs work offline |
+| `anagrams/models.py` | loads both DeepFloyd IF stages (IF-I-M and IF-II-M, fp16); can skip the T5 text encoder |
+| `scripts/cache_embeddings.py` | encodes every prompt with T5 once and saves them to one file |
+| `scripts/smoke_test.py` | makes one normal image to check the setup, and prints time and GPU memory |
+
+**Get the models:** accept the DeepFloyd IF license on Hugging Face and run
+`hf auth login` first. A GPU is needed to generate images.
+
+```
+python scripts/download.py # IF, SD 1.5, CLIP
+python scripts/smoke_test.py # GPU
+```
+
+**Without loading T5 (~11 GB):** download `t5.pt` from the repo's Releases page
+(`t5-embeddings-v1`) and add `--embeds t5.pt` to `scripts/generate.py`.
+The runs in the report loaded T5 directly.
+
+**Ablations (Table 2):** custom pairs, 10 seeds, one setting changed at a time.
+
+```
+python scripts/generate.py --pairs prompts/custom.csv --out results/ablate_g3_custom --guidance 3
+python scripts/generate.py --pairs prompts/custom.csv --out results/ablate_g10_custom --guidance 10
+python scripts/generate.py --pairs prompts/custom.csv --out results/ablate_alternating_custom --reduction alternate
+python scripts/generate.py --pairs prompts/custom.csv --out results/ablate_negative_custom --negative-prompting
+```
+
+Score each folder with `scripts/evaluate.py <folder> --pairs prompts/custom.csv --method ours`.
+Scores, configs and Table 2 are in `report_data/run2_table2/`, and all 2,000 images
+are in `figures/a_ablation/`.
+
 ## Sampler and extension (C)
 
 | file | what it does |
@@ -74,37 +108,3 @@ tau = CLIP's temperature (0.01), concealment averages the softmax over prompts
 and over views, CIFAR prompts `a painting of a/an <class>`, custom pairs drawn
 from our own style and subject lists (the paper's are not published), Tancik
 baseline settings (SD v1.5, DDIM 50 steps, guidance 7.5, 512x512).
-
-## Models, setup and ablations (A)
-
-| file | what it does |
-|---|---|
-| `scripts/download.py` | downloads DeepFloyd IF, Stable Diffusion 1.5 and CLIP into the Hugging Face cache, so runs work offline |
-| `anagrams/models.py` | loads both DeepFloyd IF stages (IF-I-M and IF-II-M, fp16); can skip the T5 text encoder |
-| `scripts/cache_embeddings.py` | encodes every prompt with T5 once and saves them to one file |
-| `scripts/smoke_test.py` | makes one normal image to check the setup, and prints time and GPU memory |
-
-**Get the models:** accept the DeepFloyd IF license on Hugging Face and run
-`hf auth login` first. A GPU is needed to generate images.
-
-```
-python scripts/download.py # IF, SD 1.5, CLIP
-python scripts/smoke_test.py # GPU
-```
-
-**Without loading T5 (~11 GB):** download `t5.pt` from the repo's Releases page
-(`t5-embeddings-v1`) and add `--embeds t5.pt` to `scripts/generate.py`.
-The runs in the report loaded T5 directly.
-
-**Ablations (Table 2):** custom pairs, 10 seeds, one setting changed at a time.
-
-```
-python scripts/generate.py --pairs prompts/custom.csv --out results/ablate_g3_custom --guidance 3
-python scripts/generate.py --pairs prompts/custom.csv --out results/ablate_g10_custom --guidance 10
-python scripts/generate.py --pairs prompts/custom.csv --out results/ablate_alternating_custom --reduction alternate
-python scripts/generate.py --pairs prompts/custom.csv --out results/ablate_negative_custom --negative-prompting
-```
-
-Score each folder with `scripts/evaluate.py <folder> --pairs prompts/custom.csv --method ours`.
-Scores, configs and Table 2 are in `report_data/run2_table2/`, and all 2,000 images
-are in `figures/a_ablation/`.
