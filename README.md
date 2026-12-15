@@ -12,7 +12,7 @@ Tests: `python -m pytest` (CPU, no model downloads).
 |---|---|
 | `anagrams/sampler.py` | multi-view denoising loop for Stage I and Stage II; fixed or step-dependent view weights (`switch_weights`) |
 | `tests/test_schedule.py` | tests for the weight schedules (a full-length schedule equals fixed weights, a zero-length one equals equal weights) |
-| `scripts/generate.py` | generation script; `--weights` sets fixed view weights, `--schedule-from` and related flags set time-varying weights from a measured gap |
+| `scripts/generate.py` | weight options added to the generation script: `--weights` for fixed view weights, `--schedule-from` and related flags for time-varying weights from a measured gap |
 | `scripts/analyze_weights.py` | fixed-weight sweep: alignment per weight, best weight per pair (chosen on seeds 0-4, reported on seeds 5-9) |
 | `scripts/analyze_schedule.py` | time-varying weights: gap and alignment per schedule, bootstrap intervals, gap-proportional rule |
 | `scripts/make_figures.py` | report figures: imbalance distribution, scores vs. weight, random samples, view showcase, 4-view comparison |
