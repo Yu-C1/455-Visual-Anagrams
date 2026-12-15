@@ -6,6 +6,34 @@ Illusions with Diffusion Models* (Geng, Park, Owens, CVPR 2024).
 Setup: `pip install -r requirements.txt` then `pip install -e .` (so scripts can import `anagrams`).
 Tests: `python -m pytest` (CPU, no model downloads).
 
+## Sampler and extension (C)
+
+| file | what it does |
+|---|---|
+| `anagrams/sampler.py` | multi-view denoising loop for Stage I and Stage II; fixed or step-dependent view weights (`switch_weights`) |
+| `tests/test_schedule.py` | tests for the weight schedules (a full-length schedule equals fixed weights, a zero-length one equals equal weights) |
+| `scripts/generate.py` | generation script; `--weights` sets fixed view weights, `--schedule-from` and related flags set time-varying weights from a measured gap |
+| `scripts/analyze_weights.py` | fixed-weight sweep: alignment per weight, best weight per pair (chosen on seeds 0-4, reported on seeds 5-9) |
+| `scripts/analyze_schedule.py` | time-varying weights: gap and alignment per schedule, bootstrap intervals, gap-proportional rule |
+| `scripts/make_figures.py` | report figures: imbalance distribution, scores vs. weight, random samples, view showcase, 4-view comparison |
+
+**Data for the report** is in `report_data/`:
+
+| folder | contents |
+|---|---|
+| `run1_table1_950/` | main run, 95 pairs x 10 seeds, vertical flip, equal weights |
+| `run2_weights_3800/` | weight sweep, w = 0.3, 0.4, 0.6, 0.7; `weights_per_pair.csv`, `weights_summary.txt` |
+| `run3_views/` | view showcase and 3- and 4-view runs, 8 seeds each |
+| `run4_schedule/` | time-varying and gap-proportional weights on the 41 unbalanced pairs; `schedule_summary.txt` |
+| `figures/` | figures used in the report |
+
+**Weight options in `generate.py`:**
+
+- `--weights 0.4 0.6`: fixed weights for the upright and flipped view.
+- `--schedule-from <weights_per_pair.csv> --early-frac 0.5 --early-weight 0.7`: weight 0.7 on the weaker view for the first half of the steps, then equal weights. Only pairs with a gap of at least `--min-gap` (default 0.03) are generated.
+- `--gain 4.7 --max-weight 0.9`: sets the early weight per pair to `min(0.5 + gain * |gap|, max-weight)` instead of a fixed value.
+- `--favor-late`: applies the larger weight to the last part of the steps instead of the first.
+
 ## Evaluation (D)
 
 | file | what it does |
