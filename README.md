@@ -40,6 +40,44 @@ Score each folder with `scripts/evaluate.py <folder> --pairs prompts/custom.csv 
 Scores, configs and Table 2 are in `report_data/run2_table2/`, and all 2,000 images
 are in `figures/a_ablation/`.
 
+## Views and failure cases (B)
+
+| file | what it does |
+|---|---|
+| `anagrams/views/__init__.py` | `get_view(name)` to get a view by its name |
+| `anagrams/views/permute.py` | base class for views that just move pixels around |
+| `anagrams/views/basic.py` | identity, flips, rotations (90/180/270) and color inversion (`negate`) |
+| `anagrams/views/shuffle.py` | patch shuffle, cuts the image into 4x4 squares and shuffles them |
+| `anagrams/views/jigsaw.py` | 4x4 jigsaw puzzle view |
+| `anagrams/views/invalid.py` | `scale15` and `rot45`, two views that are supposed to fail |
+| `tests/test_views.py` | tests for all the views |
+| `figures/make_view_figures.py` | makes the view example figures in `figures/` |
+| `slurm/b_failure_cases.sbatch` | runs the failure cases on Tillicum |
+| `figures/make_failure_figure.py` | makes `figures/failure_cases.png` from the failure case images |
+
+**How to use a view:**
+
+```python
+from anagrams.views import get_view
+view = get_view("jigsaw")
+y = view.forward(x)       # x is [B, C, H, W], 64x64 or 256x256
+x_back = view.inverse(y)
+```
+
+**Views we have:** `identity`, `vflip`, `hflip`, `rot90`, `rot180`, `rot270`,
+`negate`, `patch_shuffle`, `jigsaw`. `scale15` and `rot45` are only for the
+failure cases. They mess up the noise (std 1.50 and 0.61 instead of 1.00), so
+the model can't denoise properly.
+
+```
+python -m pytest tests/test_views.py
+python figures/make_view_figures.py
+sbatch slurm/b_failure_cases.sbatch   # GPU
+python figures/make_failure_figure.py
+```
+
+The failure case images we used are in `report_data/b_failure/`.
+
 ## Sampler and extension (C)
 
 | file | what it does |
